@@ -41,11 +41,18 @@ uint32_t hilo_corre(int i, uint32_t f, uint32_t p) { return llama(f, 1, &p); }
 /* ---- llamadas por direccion */
 #define NH 131072
 static struct { uint32_t va; x_fn f; int32_t pur; } th[NH]; /* y delante, las ultimas usadas */ static struct { uint32_t va; x_fn f; int32_t pur, z; } rap[1024]; static uint32_t ult[32]; static int nult;
+/* tabla directa: una casilla por cada 16 bytes del ejecutable. Bits 0-3, final de la direccion; 4-6, bytes que quita de la pila / 4 + 1 (0: lo dice la funcion); 7-31, la funcion / 2 desde BASEF */
+#define VA0 0x400000u
+#define NPL ((0x1dc0000u - VA0) >> 4)
+static uint32_t plana[NPL]; extern char __executable_start[];
+#define BASEF ((uint32_t)(uintptr_t)__executable_start & ~1u)
+static void a_plana(uint32_t va, x_fn f, int pur) { uint32_t i = (va - VA0) >> 4, o = (U(f) & ~1u) - BASEF; if (i >= NPL || pur > 24 || (pur > 0 && pur & 3) || o >> 26 || !o || (plana[i] && (plana[i] ^ va) & 15)) return; plana[i] = o >> 1 << 7 | (pur < 0 ? 0 : pur / 4 + 1) << 4 | (va & 15); }
 static int busca(uint32_t va) { uint32_t k = va * 2654435761u >> 15; while (th[k].va) { if (th[k].va == va) return k; k = (k + 1) & (NH - 1); } return -1; }
 static uint32_t *tope; void x_trap(uint32_t va) { nota("PARADA en %x frame %d tarea %d", va, g_frame, hilo_actual()); extern char __executable_start[]; uint32_t *s = (uint32_t *)&va; SceKernelThreadInfo ti = {sizeof ti}; uint32_t *fin_ = tope; if (hilo_actual() && sceKernelGetThreadInfo(sceKernelGetThreadId(), &ti) >= 0) fin_ = (uint32_t *)((char *)ti.stack + ti.stackSize); char t[900]; int l = 0; for (int i = 0, k = 0; i < 3000 && k < 60 && s + i < fin_; i++) { uint32_t v = s[i] - U(__executable_start); if ((v & 1) && v < 40u << 20) l += snprintf(t + l, 16, " %x", v), k++; } nota("PILAC%s", t); for (int i = nult > 12 ? nult - 12 : 0; i < nult; i++) nota("  antes: %s", g_sys[ult[i & 31]].name); fin(3); }
 uint64_t x_extern(uint32_t va, uint32_t esp, uint32_t ecx, uint32_t edx) { nota("FALTA la funcion %x", va); x_trap(va); return 0; }
 uint64_t x_dispatch(uint32_t va, uint32_t esp, uint32_t ecx, uint32_t edx) {
     if (va - SYS0 < 16 * SYSMAX) { uint32_t i = (va - SYS0) / 16; sysent *e = &g_sys[i]; ult[nult++ & 31] = i; if (i >= (uint32_t)g_nsys || e->n < -1) { nota("SIN HACER: %s", i < (uint32_t)g_nsys ? e->name : "?"); x_trap(va); } if (g_verboso > 1) linea("%s(%x,%x,%x)", e->name, M32(esp + 4), M32(esp + 8), M32(esp + 12)); uint32_t sv = b_s; b_s = esp; uint64_t r = e->f(P(esp + 4)); b_s = sv; g_esp = esp + 4 + (e->n > 0 ? 4 * e->n : 0); return r; }
+    uint32_t np = (va - VA0) >> 4; if (__builtin_expect(np < NPL, 1)) { uint32_t e = plana[np]; if (__builtin_expect(e && !((e ^ va) & 15), 1)) { uint64_t r = ((x_fn)(uintptr_t)((BASEF + (e >> 7 << 1)) | 1))(esp, ecx, edx); uint32_t q = e >> 4 & 7; if (q) g_esp = esp + 4 * q; return r; } }
     uint32_t c = (va >> 4 ^ va >> 14) & 1023; if (__builtin_expect(rap[c].va != va, 0)) { int k = busca(va); if (k < 0) return x_extern(va, esp, ecx, edx); rap[c].va = va; rap[c].f = th[k].f; rap[c].pur = th[k].pur; }
     int32_t pu = rap[c].pur; uint64_t r = rap[c].f(esp, ecx, edx); if (pu >= 0) g_esp = esp + 4 + pu; return r; }
 static x_jb jbs[64]; x_jb *x_jult; x_jb *x_jbuf(uint32_t va) { int i = va / 4 % 64; while (jbs[i].va && jbs[i].va != va) i = (i + 1) % 64; jbs[i].va = va; return &jbs[i]; }
@@ -61,7 +68,7 @@ struct toque g_toque; static char *guion; void mando(void) { SceCtrlData c; mems
 /* tras cada frame: ordenes de prueba, recorrido por las salas y menu MODS */
 static char *lee_txt(const char *n) { char r[300]; snprintf(r, 300, "%s/%s", g_dir_juego, n); SceUID f = sceIoOpen(r, SCE_O_RDONLY, 0); if (f < 0) return 0; char *t = calloc(1, 4096); sceIoRead(f, t, 4095); sceIoClose(f); return t; }
 void extras(void) { static char *ord, *tour; static int ya, sin; if (!ya) { ya = 1; ord = lee_txt("ordenes.txt"); tour = lee_txt("tour.txt"); SceIoStat st; sin = sceIoGetstat(RAIZ "/sinmods", &st) >= 0; if (!sin) mods_ini(); } if (ord) ordena(ord); if (tour && recorrido(tour) == 2) fin(0); if (!sin) mods_frame(); }
-gancho_fn gancho_pon(uint32_t va, gancho_fn f) { int k = busca(va); if (k < 0) { nota("gancho: no existe %x", va); return 0; } gancho_fn a = (gancho_fn)th[k].f; th[k].f = (x_fn)f; memset(rap, 0, sizeof rap); return a; }
+gancho_fn gancho_pon(uint32_t va, gancho_fn f) { int k = busca(va); if (k < 0) { nota("gancho: no existe %x", va); return 0; } gancho_fn a = (gancho_fn)th[k].f; th[k].f = (x_fn)f; memset(rap, 0, sizeof rap); if (va - VA0 >> 4 < NPL) plana[va - VA0 >> 4] = 0; a_plana(va, (x_fn)f, th[k].pur); return a; }
 /* ---- principal */
 extern const x_ent x_tab[]; extern const int x_ntab; void gpu_ini(void), gpu_prepara(void), sonido_ini(void); int g_huellas;
 static void lee(SceUID f, void *p, uint32_t n) { uint32_t k = 0; while (k < n) { int r = sceIoRead(f, (char *)p + k, n - k); if (r <= 0) { nota("datos.bin incompleto"); fin(2); } k += r; } }
@@ -79,5 +86,5 @@ int main(void) { uint32_t alto; tope = &alto;
     for (uint32_t i = 0; i < h[1]; i++) M32(g_img + rel[i]) += U(g_img) - X_IMG0; tls0 = h[4]; tls1 = h[5]; tls2 = h[6];
     win32_ini(); gpu_ini(); gpu_prepara(); d3d_ini(); sonido_ini();
     for (uint32_t i = 0; i < h[2]; i++) { char *n = (char *)imp + 64 * i + 4; uint32_t a = sys_find(n); if (!a) a = sys_reg(n, -3, 0); M32(g_img + M32(imp + 64 * i)) = a; }
-    M32(U(g_img) + h[7]) = 0; for (int i = 0; i < x_ntab; i++) { uint32_t va = x_tab[i].va, k = va * 2654435761u >> 15; while (th[k].va) k = (k + 1) & (NH - 1); th[k].va = va; th[k].f = x_tab[i].f; th[k].pur = x_tab[i].pur; } free(rel);
+    M32(U(g_img) + h[7]) = 0; for (int i = 0; i < x_ntab; i++) { uint32_t va = x_tab[i].va, k = va * 2654435761u >> 15; while (th[k].va) k = (k + 1) & (NH - 1); th[k].va = va; th[k].f = x_tab[i].f; th[k].pur = x_tab[i].pur; a_plana(va, x_tab[i].f, x_tab[i].pur); } free(rel);
     hilo_prepara(0); hilo_pon(0); nota("entrada, %d funciones", x_ntab); llama(h[3], 0, 0); nota("la entrada ha vuelto"); fin(0); }

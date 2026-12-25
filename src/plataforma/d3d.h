@@ -12,7 +12,7 @@ typedef struct { com *vb, *ib, *layout, *vs, *ps, *blend, *raster, *depth, *samp
 extern estado S;
 void pinta(uint32_t n, uint32_t first, int indexado, int base);
 void limpia(com *t, const float *c);
-void gpu_libera(com *c); int gpu_copia(com *d, int dx, int dy, com *s, int x, int y, int w, int h); /* 1 si la ha hecho la GPU */
+void gpu_espera(void); /* que no quede nada por pintar: antes de tocar una textura */ void gpu_libera(com *c); int gpu_copia(com *d, int dx, int dy, com *s, int x, int y, int w, int h); /* 1 si la ha hecho la GPU */
 void huella(uint32_t n, uint32_t first); extern uint64_t g_huella; void pulsa(const char *p); extern com *g_back; extern uint32_t g_ficha[4], g_ndib;
 int rdef(const uint8_t *b, const char *var);
 /* matriz de posicion del sombreador de vertices actual, siempre en el mismo orden */

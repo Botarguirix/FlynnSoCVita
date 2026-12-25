@@ -36,7 +36,7 @@ extern uint64_t g_ns_pinta; extern uint32_t g_ndib; static uint64_t aho(void) { 
 static void pinta_(uint32_t n, uint32_t first, int indexado, int base);
 void limpia(com *t, const float *c) { if (!g_pinta) return; uint64_t t0 = aho(); if (getenv("DIBUJOS") && g_frame == atoi(getenv("DIBUJOS"))) linea("limpia %d(%dx%d) %g %g %g %g", t->id, t->w, t->h, c[0], c[1], c[2], c[3]); if (!t->px || t->bpp != 4) return; uint8_t p[4] = {u8(c[0]), u8(c[1]), u8(c[2]), u8(c[3])}; for (int i = 0; i < t->w * t->h; i++) memcpy(t->px + 4 * i, p, 4); g_ns_pinta += aho() - t0; }
 void pinta(uint32_t n, uint32_t first, int indexado, int base) { g_ndib++; if (S.vb && !indexado) huella(n, first); if (!g_pinta) return; uint64_t t = aho(); pinta_(n, first, indexado, base); g_ns_pinta += aho() - t; }
-void gpu_libera(com *c) {}
+void gpu_libera(com *c) {} void gpu_espera(void) {}
 /* letra alternativa: imagen de tools/letras.py en lugar de la pagina de letras japonesas */
 extern int g_letra; void gpu_letra(void) { free(letra_px); letra_px = 0; if (!g_letra) return; char r[300]; snprintf(r, 300, "%s/letras/%d.a8", g_dir_juego, g_letra); FILE *f = fopen(r, "rb"); if (!f) { linea("FALTA %s", r); return; } int n = g_letra_an * g_letra_al; letra_px = malloc(4 * n); for (int i = 0; i < n; i++) letra_px[i] = 0xffffff | (uint32_t)fgetc(f) << 24; fclose(f); }
 int gpu_copia(com *d, int dx, int dy, com *s, int x, int y, int w, int h) { return 0; }

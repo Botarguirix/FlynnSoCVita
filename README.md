@@ -10,7 +10,7 @@
 
 Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
 
-**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En unas 11 salas muy cargadas el juego baja a 40–50 fps y va más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En unas 10 salas muy cargadas el juego baja a 44–54 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
 
 ### 🤖 Proyecto 100 % "vibecoded"
 
@@ -119,7 +119,7 @@ tools/empaqueta.sh NOMBRE eboot.bin   # (Git Bash) hace el VPK
 
 Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
 
-**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. About 11 very busy rooms drop to 40–50 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. About 10 very busy rooms drop to 44–54 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
 
 **100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 

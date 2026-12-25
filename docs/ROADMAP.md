@@ -25,7 +25,7 @@ Cifras: [VIABILIDAD.md](VIABILIDAD.md). Reglas: [../CLAUDE.md](../CLAUDE.md).
 | H5 | Vita3K propio | Arranca en `work/vita3k/` con título y primera zona | 🖥️ Vita3K (ver H5) |
 | H6 | Juego completo en Vita3K | Todas las zonas, jefes, mejoras y final, sin cierres | 🖥️ en parte: todas las salas visitadas con mono; falta una partida entera |
 | H7 | Primera zona en la Vita | Captura, RAM, VRAM, audio y carga por núcleo | ✅ con botones grabados (ver H7) |
-| H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | ⬜ |
+| H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | 🟠 en parte: 10 salas quedan en 44–54 fps a 444 MHz (ver «Salas pesadas») |
 | H9 | Juego completo en la Vita | Partida entera jugada por una persona | ⬜ |
 | H10 | Acabado | Menú MODS con fuentes, idiomas, portada | 🖥️ hecho en PC y Vita3K; falta verlo en la consola |
 | H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | ⬜ |
@@ -189,12 +189,31 @@ Fallos encontrados con el recorrido y arreglados:
 | Fotos de prueba de 7 s | Se escribían a trozos de 3 KB | Media resolución y de un golpe |
 | Cierre con error al salir | El juego destruye partes de Windows que aquí no existen | Salida propia |
 
-### Pendiente: salas pesadas [CPU-bound]
-Salas 36, 40, 78, 146, 155, 170, 171, 217, 225, 255 y 263: 20–25 ms por frame a 444 MHz con combate. Bajar el dibujo a 45 o 30 solo ahorra 1–2 ms, así que **la lógica no llega a 60 y el juego va entre un 20 y un 35 % más lento** ahí.
-- Entre el 60 y el 68 % del tiempo es la fase de dibujo del juego (medido en el PC).
-- Saltarse esa fase entera ❌: lleva lógica dentro; Flynn acaba en otra posición (probado en 5 salas). No hacerlo.
+### Salas pesadas [CPU-bound] (✅ medido en la Vita 73, 444 MHz, con combate)
+Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
+
+| Sala | n6 | n7: piezas nativas | n8: además, pintar en el núcleo 2 |
+|---|---|---|---|
+| 36 | 19,6 | 19,5 | 18,5 |
+| 40 | 21,6 | 21,4 | 20,6 |
+| 78 | 22,8 | 22,2 | 19,1 |
+| 146 | 19,0 | 18,3 | **16,2** |
+| 155 | 22,5 | 21,5 | 19,9 |
+| 170 | 21,5 | 20,5 | 18,2 |
+| 171 | 20,6 | 19,5 | 17,3 |
+| 217 | 21,4 | 20,7 | 18,7 |
+| 225 | 20,9 | 19,5 | 18,0 |
+| 255 | 23,4 | 22,2 | 20,7 |
+| 263 | 24,5 | 22,5 | 20,9 |
+
+(Media de los tramos de 100 imágenes de cada sala sin el primero; en la 36 y la 155 incluye parones de carga.)
+- **Piezas nativas** (`src/plataforma/nativas.c`): buscar una variable, asignar y comparar valores, y el árbol de choques. Hacían miles de llamadas por imagen. Comparadas con las originales con los datos reales del juego: más de 20 millones de llamadas en 4 salas, 0 diferencias.
+- **Salto directo a las funciones** (`x_dispatch`, `src/vita/main.c`): una tabla con una casilla por cada 16 bytes del ejecutable; había entre 10 000 y 17 000 llamadas por imagen.
+- **Pintar en otro núcleo** (`src/vita/cola.c`): el juego apunta cada dibujo y el núcleo 2 lo pasa a la gráfica en el mismo orden. Se espera a que acabe antes de presentar: no añade retraso.
+- **A 45 y 30**: los eventos de dibujo se ejecutan, pero el motor no prepara los dibujos que no se van a ver. La partida no cambia (posición, estado y cámara iguales en 5 salas).
+- Saltarse la fase de dibujo entera ❌: lleva lógica dentro; Flynn acaba en otra posición (probado en 5 salas). No hacerlo.
 - Juntar en memoria las funciones usadas en todas las salas (n6): solo ~1 %.
-- Siguiente: ejecutar los eventos de dibujo, pero sin preparar vértices ni sprites en las imágenes que se saltan; y acelerar las funciones del motor más llamadas (`1b28980`, `1c25ff0`, `1b43120`, `x_dispatch`). A 500 MHz se espera ~11 % menos ⚠️.
+- Lo que queda está repartido: ninguna función pasa del 4 %. Candidatos: la mezcla de sonido (0,6–1 ms) en otro núcleo, y `1b9dd30`, `1c91d60`, `1bdeda0`. A 500 MHz se espera ~11 % menos ⚠️ (sin medir).
 
 ## Salas y objetos que hay que medir
 | Qué | Por qué |
@@ -217,6 +236,7 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 25-12-2026 | H7s (`193abe57…9a358a`), no publicable | ≈256 MiB ⚠️ | ≤108 de 112 MiB | 0,8 ms (+3 en otro núcleo) | 64/24/3/48 % máx. | 60 (parones al cargar) | 444/222/222/166 | Vita 75: primera zona |
 | 25-12-2026 | n5 (`ce368c64…1e8543`), no publicable | ≈321 MiB ⚠️ (quedan 43 libres de usuario) | ≤108 de 112 MiB | 0,5 ms de media; 2 de 378 tramos por encima de 1 ms, al cargar (máx. 4) | media 66/12/3/28 % · máx. 100/61/4/84 % | 60 en casi todas las salas; 40–50 en 11 | 444/222/222/166 | Vita 76: 334 salas. Vita 73: título, MODS y zonas |
 | 25-12-2026 | n6 (`d2dfb325…5f74`), no publicable | igual que n5 | igual | igual | — | salas pesadas ~1 % mejor | 444/222/222/166 | Vita 73. En Vita3K, 1601 imágenes iguales al original |
+| 25-12-2026 | n9 (`f5a4ce9f…83ef`), no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤108 de 112 MiB ⚠️ | 0,46 ms de media; 2 de 378 tramos por encima de 1 ms, al cargar (máx. 3,6) | media 46/12/21/22 % · máx. 100/59/42/65 % | 60 en casi todas; 44–54 en 10 | 444/222/222/166 | Vita 73: 334 salas sin cierres, zonas, título y MODS. Vita3K: 334 salas y 1601 imágenes iguales al original (n8) |
 
 ## Recortes (desactivables)
 Ninguno.

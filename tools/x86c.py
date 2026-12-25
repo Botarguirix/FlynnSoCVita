@@ -110,6 +110,8 @@ INL = {0x1d7896b: _I64 % 'x0.d[0]', 0x1d787e8: _I64 % 'x0.f[0]', 0x1d8b38d: '{fl
 # las que la plataforma sustituye (src/plataforma/gancho.c): la traducida queda como O_...
 GANCHO = {0x1cafa50, 0x1caff30, 0x1ba3c90, 0x1b96840, 0x1d357a0, 0x1c5f020, 0x1c5f160, 0x1cb02f0,
           0x1d341b0, 0x1d351c0, 0x1d34d10, 0x1d341f0, 0x1d35340, 0x1d34120, 0x1d34c90, 0x1d34c70, 0x1d34010}  # musica: src/vita/musica.c
+# sustituidas tambien (src/plataforma/nativas.c), pero con la misma retirada de pila que la original: quien las llama no cambia
+NATIVA = {0x1b28980, 0x1b33750, 0x1b337f0, 0x4018b0, 0x1b43120, 0x1c25ff0, 0x1c18e20, 0x1bcdb40}
 RTL[SETJMP] = ('{x_jb*j=x_jbuf(M32(esp));j->r[0]=ebx;j->r[1]=esi;j->r[2]=edi;j->r[3]=ebp;j->r[4]=esp;j->st=x_marca();}eax=(uint32_t)setjmp(x_jbuf(M32(esp))->b);if(eax){x_jb*j=x_jult;ebx=j->r[0];esi=j->r[1];edi=j->r[2];ebp=j->r[3];esp=j->r[4];x_vuelve(j->st);}', ('ebx', 'esi', 'edi', 'ebp'), ('eax', 'ecx', 'edx'))
 XRET = {0x1d78a80}        # devuelven en xmm0 sin leerlo
 
@@ -870,7 +872,7 @@ class Fn:
         self.trampas = []
         if self.va in PROPIA: return 'uint64_t F_%x(uint32_t esp,uint32_t ecx,uint32_t edx){%s}\n' % (self.va, PROPIA[self.va])
         self.liveness(); self.depth(); self.prologo(); self.valores()
-        out = ['uint64_t %s_%x(uint32_t esp,uint32_t ecx,uint32_t edx){ /* %s */' % ('O' if self.va in GANCHO else 'F', self.va, self.t.name.get(self.va, '')),
+        out = ['uint64_t %s_%x(uint32_t esp,uint32_t ecx,uint32_t edx){ /* %s */' % ('O' if self.va in GANCHO or self.va in NATIVA else 'F', self.va, self.t.name.get(self.va, '')),
                'uint32_t eax=0,ebx=0,esi=0,edi=0,ebp=0;uint64_t rr=0;(void)ebx;(void)esi;(void)edi;(void)ebp;(void)rr;CV(0x%xu);' % self.va]
         body = []; nx = None
         if self.order[0] != self.va: nx = self.va      # el cuerpo tiene trozos por delante de la entrada
