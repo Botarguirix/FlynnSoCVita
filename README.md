@@ -1,0 +1,134 @@
+# Flynn: Son of Crimson PSVITA
+
+**ULTRA IA VIBECODED!**
+
+[Español](#español) · [English](#english)
+
+![Mapa de controles de PS Vita / PS Vita control map](docs/controls.png)
+
+## Español
+
+Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
+
+**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En unas 11 salas muy cargadas el juego baja a 40–50 fps y va más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+
+### 🤖 Proyecto 100 % "vibecoded"
+
+Todo (código, herramientas, pruebas y documentación) lo ha escrito una IA. El usuario dirige, prueba en la Vita real y dice qué ve. Puede haber errores que nadie ha revisado a mano.
+
+| Modelo de IA | Uso |
+|---|---|
+| **Claude Opus 5.6** (Anthropic) | Modelo principal: diseño, traductor, motor, pruebas y documentación |
+| **Claude Sonnet 5.6** (Anthropic) | Parte del desarrollo |
+
+Herramienta: Claude Code.
+
+### ⚠️ Aviso legal
+
+- **Este proyecto NO apoya, promueve ni facilita la piratería.** Necesitas tu propia copia legal del juego en Steam.
+- El repositorio **no incluye nada del juego**: ni programa, gráficos, música, textos, logros ni sus imágenes.
+- El VPK que se genera lleva el juego traducido a partir de tu copia: es **solo para uso personal** y no se comparte.
+- Proyecto de fans sin ánimo de lucro, sin relación con los autores del juego, Valve ni Sony.
+
+### Versión de Steam necesaria
+
+| Dato | Valor |
+|---|---|
+| Juego | *Flynn: Son of Crimson*, Steam, App ID **737520** |
+| Build probada | **7784974** (versión 1.1.0.0) |
+| `Flynn Son of Crimson.exe` | 32 029 696 bytes · SHA-256 `AE2FF96A96EAA0E98DDF9B040C1551E554B1BD52EBF89BFF86B7C16501D1CDE8` |
+| `data.win` | 78 593 754 bytes · SHA-256 `1BA1193C4D18E4C26EF652C894F9E51C8303BC1684434EBB08DF3F153DF9E732` |
+
+```powershell
+Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
+```
+
+### Requisitos
+
+- PS Vita con HENkaku/HENlo, VitaShell y `libshacccg.suprx`.
+- Plugins [DMR](https://github.com/GrapheneCt/DMR) (más memoria) y [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker) (cuarto núcleo).
+- Unos 800 MB libres.
+- Relojes: el juego pone 444/222. Subir a 500 MHz es decisión tuya: más margen, más calor y más desgaste.
+
+### Instalación
+
+1. Genera el VPK y los datos desde tu copia (ver «Compilar»).
+2. Copia los datos a `ux0:data/flynn/` e instala el VPK con VitaShell.
+3. Abre el juego. Las partidas se guardan en `ux0:data/flynn/guardar/`.
+
+### Controles
+
+| Botón | Acción |
+|---|---|
+| Cruceta / stick izquierdo | Moverse |
+| ✕ | Saltar |
+| □ | Atacar |
+| ○ | Rodar |
+| △ | Curarse |
+| L | Cambiar de magia |
+| R | Cambiar de arma |
+| **L2**: parte baja izquierda de la pantalla, o panel trasero izquierdo | Lanzar magia |
+| **R2**: parte baja derecha de la pantalla, o panel trasero derecho | Poder carmesí |
+| Parte baja central de la pantalla | L2 y R2 a la vez |
+| Tocar el marcador, el icono de magia o el de arma | Curarse, cambiar magia, cambiar arma |
+| SELECT / START | Inventario / menú |
+
+- En los menús basta con **tocar la opción**.
+- Los botones se cambian en el propio juego: *Options > Controls > Controller*.
+- La imagen se rehace con `python tools/make_controls.py`.
+
+### Menú MODS
+
+Está en el título y en la pausa, con el mismo aspecto que los menús del juego.
+
+| Opción | Qué hace |
+|---|---|
+| Letra | La original o 15 tipos libres |
+| Color de la letra | 6 colores |
+| Pantalla táctil / Panel trasero | Activar o desactivar cada uno |
+| Botones dibujados | PlayStation o Xbox |
+| Imágenes por segundo | Automático, 60, 45 o 30. **La lógica va siempre a 60**: el juego no se ralentiza |
+| Ir a una zona | Saltar a cualquier zona y sala |
+| Trucos | Vida infinita, desbloquear todo, rellenar |
+| Logros | Los 22 logros de Steam, con su imagen, guardados en la consola |
+
+En *Automático*, una sala que no llega a 55 se dibuja a 45 o a 30 mientras dura, y vuelve a 60 en la siguiente.
+
+### Compilar
+
+En WSL, con VitaSDK y tu copia del juego:
+
+```bash
+tools/juego_entero.sh          # traduce el programa de tu copia
+tools/compila_vita.sh          # lo compila para la Vita (~30 min)
+tools/enlaza_vita.sh CARPETA   # une el motor y el juego
+tools/empaqueta.sh NOMBRE eboot.bin   # (Git Bash) hace el VPK
+```
+
+`tools/letras.py` prepara las letras y `tools/logros_steam.py` baja los logros. Los pasos completos y las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
+
+### Créditos
+
+*Flynn: Son of Crimson* es de sus autores y su editora. Gracias a VitaSDK, vitaGL y vitaShaRK (Rinnegatamante), libvorbis/libogg (Xiph.Org) y a los autores de los tipos de letra (licencia OFL).
+
+### Documentación
+
+[Roadmap](docs/ROADMAP.md) · [Viabilidad](docs/VIABILIDAD.md) · [Salas](docs/SALAS.md)
+
+## English
+
+Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
+
+**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. About 11 very busy rooms drop to 40–50 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+
+**100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
+
+**Legal:** this project does NOT support piracy. You need your own legal Steam copy. The repository contains nothing from the game. The VPK you build contains the game translated from your copy: personal use only, do not share it. Non-profit fan project, not affiliated with the game's authors, Valve or Sony.
+
+**Required version:** Steam App ID 737520, build 7784974 (1.1.0.0). Hashes in the Spanish table above.
+
+**Requirements:** HENkaku/HENlo, VitaShell, `libshacccg.suprx`, DMR, CapUnlocker, about 800 MB free. The game sets 444/222 MHz; raising it to 500 is up to you (more heat and wear).
+
+**Controls:** D-pad/left stick move · ✕ jump · □ attack · ○ roll · △ heal · L switch magic · R switch weapon · lower-left of the screen or left rear pad = L2 (cast magic) · lower-right or right rear pad = R2 (crimson power) · tap the HUD to heal or switch · tap menu entries · SELECT inventory · START menu.
+
+**MODS menu** (title and pause): font, text colour, touch screen, rear touchpad, button icons, frame rate (Auto/60/45/30, game logic always at 60), go to a zone, cheats, and the 22 Steam achievements stored locally.

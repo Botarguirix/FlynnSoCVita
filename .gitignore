@@ -1,0 +1,39 @@
+# Datos del juego y todo lo derivado de el
+/work/
+/build/
+/local/
+/data/
+*.win
+*.dat
+*.dxt
+*.ini
+*.ppm
+# Paquetes y binarios
+*.vpk
+*.self
+*.elf
+*.velf
+*.exe
+*.dll
+*.so
+*.a
+*.o
+*.obj
+*.bin
+*.zip
+*.psp2dmp
+*.log
+# Python
+__pycache__/
+*.pyc
+# Local y credenciales
+tools/local.env
+.env
+.env.*
+*.pem
+*.key
+CLAUDE.local.md
+.claude/
+.codex/
+.vs/
+.vscode/

@@ -1,0 +1,222 @@
+# Flynn: Son of Crimson PS Vita — Roadmap
+
+✅ visto en la Vita · 🖥️ solo en PC (o Vita3K, indicándolo) · ⬜ pendiente · ⚠️ estimación
+
+**Ahora:** todas las salas se recorren en PC y Vita3K; menú MODS, táctil y logros hechos. En la consola real solo se ha visto la primera zona (H7). Siguiente: recorrido y MODS en la consola (H8) y jugarlo a mano.
+Cifras: [VIABILIDAD.md](VIABILIDAD.md). Reglas: [../CLAUDE.md](../CLAUDE.md).
+
+**Objetivo de velocidad (usuario, 25-12-2026):** 55–60 fps es aceptable. En salas imposibles, dibujo a 45 o 30 con la lógica a 60.
+
+## Decisiones pendientes del usuario
+| Decisión | Propuesta |
+|---|---|
+| Medir velocidad pronto en una Vita | Sí, una sola prueba corta (H2); el resto, en Vita3K |
+| Reutilizar el motor GameMaker de otro proyecto propio | Copiarlo aquí sin modificar el original |
+
+## Hitos
+| # | Hito | Se da por hecho cuando | Estado |
+|---|---|---|---|
+| H0 | Viabilidad | Informe con números | 🖥️ |
+| H1 | Traductor | Las funciones de prueba dan en PC lo mismo que las originales | 🖥️ (ver H1) |
+| H2 | Medida de velocidad | ms de esas funciones en una Vita, con sus relojes anotados. **Aquí se decide si se sigue** | ✅ medido; decisión pendiente (ver H2) |
+| H3 | Título en PC | Menú dibujado y navegable sobre la capa propia | 🖥️ con el código original (ver H3) |
+| H3b | Título en PC, traducido | Todo el juego traducido a C, con los mismos frames que el original | 🖥️ (ver H3b) |
+| H4 | Primera zona en PC | Moverse, saltar, atacar, morir, guardar y continuar | 🖥️ en parte, ya traducido; falta ver el ataque |
+| H5 | Vita3K propio | Arranca en `work/vita3k/` con título y primera zona | 🖥️ Vita3K (ver H5) |
+| H6 | Juego completo en Vita3K | Todas las zonas, jefes, mejoras y final, sin cierres | 🖥️ en parte: todas las salas visitadas con mono; falta una partida entera |
+| H7 | Primera zona en la Vita | Captura, RAM, VRAM, audio y carga por núcleo | ✅ con botones grabados (ver H7) |
+| H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | ⬜ |
+| H9 | Juego completo en la Vita | Partida entera jugada por una persona | ⬜ |
+| H10 | Acabado | Menú MODS con fuentes, idiomas, portada | 🖥️ hecho en PC y Vita3K; falta verlo en la consola |
+| H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | ⬜ |
+
+## H1: qué está comprobado (24-12-2026, solo en PC)
+Lote: 433 funciones del juego (jugador, interfaz, luces y scripts) y las 190 que llaman; todas se traducen.
+
+| Prueba | Resultado |
+|---|---|
+| Función original contra traducida, motor simulado (110 semillas nuevas) | 47 601 comparaciones, **0 diferencias**; otras 29 (`wrap`) sin comparar por tiempo agotado |
+| De ellas, terminan con normalidad | 31 327; el resto se corta en el mismo punto en las dos versiones |
+| Funciones que terminan alguna vez | 398 de 433 |
+| Código recorrido | 17 779 de 26 484 bloques (67 %) |
+| Instrucción contra procesador real | 589 formas, 235 200 casos, 0 fallos; condiciones de salto y `fild`: 200 512, 0 fallos |
+| Errores puestos a propósito | Detecta 49 de 77 |
+
+Límites:
+- Un 33 % de los bloques no se ha ejecutado, y los 28 errores que escaparon no se han revisado uno a uno.
+- El motor es simulado: faltan los valores y el orden reales del juego.
+- Se ha probado el C compilado para PC, no el compilado para la Vita.
+- Se ignora el campo auxiliar de los valores numéricos: el juego copia ahí restos de memoria sin significado.
+
+Compilado para Vita (`-O2`): 2,98 MiB, 1,47 veces el original. `-Os` solo ahorra un 2 % (muestra de 2 archivos); se queda `-O2`. Todo el juego: ~26 MiB ⚠️.
+
+Repetir (en WSL): `tools/banco.sh CARPETA_C 0 40`, `tools/fuzz_x86.py CARPETA SALIDA 400`, `tools/mutantes.py CARPETA_C 90 1 40`.
+
+## H2: velocidad en la Vita (24-12-2026, Vita 76, PCH-1101)
+Relojes al medir: **CPU 333**, bus 222, GPU 41, xbar 111 (no estaban subidos a 500).
+
+| Medida | Resultado |
+|---|---|
+| Resultados iguales a los del PC | **1467 de 1467** casos, 382 funciones ✅ |
+| Coste por operación del motor (leer una variable, llamar a una función…) | 1,56 µs; de ellos ~0,97 son lógica del juego y el resto, motor simulado |
+| A 500 MHz | 1,0–1,6 µs ⚠️ (depende de cuánto limite la memoria) |
+| Vita a 333 frente a este PC, mismo código | 34 veces más lenta |
+| Ejemplos | Dibujo de luces 0,20 ms · caja de ataque 0,22 ms · paso del jugador 0,04 ms (casos simulados) |
+
+- Objetivo de 9 ms para la lógica: caben **~5 800–8 700 operaciones por frame** ⚠️. No se sabe cuántas hace el juego: es el dato que falta. [CPU-bound]
+- El motor también se tradujo (quedan fuera las simuladas y las de Windows). La comparación en PC incluye esas partes: 10 380 casos, 0 diferencias.
+- Fallo encontrado y corregido: las funciones matemáticas de Windows (seno, coseno…) perdían su valor al traducir la llamada.
+- Cargar textos y configuración cuesta 5–11 ms por función: hacerlo en las pantallas de carga.
+- Uso de la prueba: RAM 51 MiB, VRAM 2 MiB, núcleos 0/1/2/3: 6/57/31/31 % (toda la consola). Sin audio. No representa al juego.
+- Repetir: `tools/banco.sh` con `EXPORTA=1`, `tools/datos_h2.py`, `tools/vpk_h2.sh`, `tools/vita_h2.sh`.
+
+## H3: motor (24-12-2026, solo en PC)
+Reparto: el núcleo (objetos, choques, textos, salas) saldrá traducido de la copia del usuario; `src/plataforma/` es propio y sustituye a Windows.
+
+| Archivo | Qué sustituye |
+|---|---|
+| `win32.c` | Memoria, archivos, reloj, ventana, idioma, mando |
+| `hilos.c` | Tareas paralelas, por turnos y siempre en el mismo orden |
+| `d3d.c` | Direct3D: guarda lo que el juego pide dibujar |
+| `raster.c` | Dibujo provisional del PC; en la Vita irá vitaGL |
+
+- Visto en el PC, con el código **original** sobre esta capa: logos, idioma, mando, título, menús, escena inicial, primera zona (andar, saltar, daño, muerte y reaparición), guardar, continuar y mapa.
+- **Sin comprobar:** ataque, sonido (se procesa, pero no se oye), los sombreadores propios del juego (se pintan sin su efecto) y el resto de zonas.
+- 18–23 órdenes de dibujo por frame en la primera zona.
+
+Medidas que condicionan el port:
+| Qué | Medida en PC | Consecuencia |
+|---|---|---|
+| Tiempo del hilo principal | ~0,2–0,3 ms por frame, primera zona | ~7–10 ms en la Vita ⚠️ (×34 a 333 MHz). Justo para el objetivo de 9 ms; casi todo es motor, no lógica. Zonas pesadas sin medir [CPU-bound] |
+| Sonido (tareas aparte) | ~un tercio del tiempo total | No cumple < 1 ms por frame: mezclador propio en otro núcleo |
+| Texturas | 22 páginas, **608 MiB** sin comprimir | No caben: convertir y cargar por zonas [RAM-bound] [VMEM-bound] |
+| Música | El juego carga entero `audiogroup1.dat` (~212 MiB) | Leerla del disco poco a poco [RAM-bound] |
+
+- Fallos de la capa encontrados y corregidos: temporizadores que el juego no cierra (se paraba en el frame 249) y barras de ruta sin convertir (no guardaba, aunque decía «Saved»).
+- Repetir (en WSL): `PULSA=100:A:5:2400 F=2600 C=200 bash tools/arranque.sh`. Capturas en `work/h3/`.
+
+## H3b: el juego entero traducido (24-12-2026, solo en PC)
+Traducidas 28 589 funciones (4,76 millones de instrucciones): 15 717 del juego, 10 343 del motor y 2 529 de la biblioteca de Microsoft. Quedan 0 pendientes.
+
+| Prueba | Resultado |
+|---|---|
+| 11 partidas, original contra traducido **con el código original bloqueado** | 41 311 frames, **0 diferencias** en lo que se manda dibujar |
+| Partidas guardadas al final de cada una | Iguales byte a byte |
+| Llamadas al código original | 0 |
+
+- Partidas: una nueva de 6000 frames, una continuada, una de menús y ocho con botones al azar. Todas en el inicio del juego y la primera zona.
+- Se compara lo que el juego manda dibujar, no el sonido. No se ha probado en Vita ni en Vita3K.
+- 33 funciones de la biblioteca tienen partes sin traducir. Son para procesadores más modernos que el anunciado, para un modo de cálculo que el juego no activa o para errores graves. Si se llegara a una, el programa se para y lo dice.
+
+Medidas que condicionan el port:
+| Qué | Medida en PC | Consecuencia |
+|---|---|---|
+| Velocidad del traducido | ~1,4 veces más lento que el original | Hay margen por recuperar en el traductor |
+| Hilo principal | ~0,42 ms por frame, primera zona (el original, ~0,31) | **~14 ms en la Vita a 333 MHz; ~9–14 a 500** ⚠️. Por encima del objetivo de 9 ms. Más de la mitad es motor; la lógica del juego, ~9 % [CPU-bound] |
+| Sonido y demás tareas | ~la mitad del tiempo total | Confirma el mezclador propio |
+| Tamaño del código para Vita | **~29 MiB** ⚠️ (muestra de 26 archivos de 342, `-O2`) | Cabe |
+
+- Repetir (en WSL): `tools/juego_entero.sh`; después `tools/arranque.sh orig`, `SOLO=1 tools/arranque.sh solo m c g` y `tools/pares.sh largo sigue menus azar1 … azar8`. Si algo difiere, `tools/biseca.py` busca la función culpable.
+
+## H5: Vita3K propio y motor aligerado (24-12-2026, solo en Vita3K y PC)
+Visto en Vita3K: logos, distribución de mando, título, escena inicial y primera zona (andar, saltar, daño, lianas, muerte y reaparición), con música. Captura: `work/h5/partida_vita3k.png`.
+
+| Prueba | Resultado |
+|---|---|
+| Partida de 3600 frames en Vita3K contra el PC | 3601 frames, **0 distintos** en lo que se manda dibujar |
+| Imagen contra el PC (antes de aligerar) | 96–100 % de píxeles iguales; el resto, compresión de texturas |
+| 11 partidas en PC, aligerado contra original | 41 311 frames, **0 distintos**, con comprobaciones y sin ellas |
+| Mezclador propio contra el del juego | Mismos bits en todas las mezclas de 6 partidas |
+
+Qué se ha aligerado:
+| Cambio | Efecto |
+|---|---|
+| Traductor | Funciones muy usadas: 105 → 43, 255 → 119 y 121 → 85 instrucciones |
+| Espera al siguiente frame | Se quitan ~100 vueltas por frame mirando el reloj; el reloj queda igual |
+| Mezclador de sonido | Escrito a mano |
+| Música | Se descomprime por adelantado en otro núcleo |
+| Orden del código | Las ~2200 funciones que se usan jugando van juntas (627, en casi cada frame) |
+
+- **En PC, el traducido pasa de 1,4 veces a ~1,05 veces el tiempo del original.** Hilo principal en la Vita: ~10–11 ms a 333 MHz y ~7–11 a 500 ⚠️ (estimado; antes ~14 y ~9–14). [CPU-bound]
+- Vita3K, cifras que **no** valen como velocidad de la consola: parte del juego ~3,3 ms (antes ~4,3); mezcla 0,1 ms en el núcleo del juego y música 0,36 ms en otro. Media de 20 ms por frame: algunos tardan el doble y se oyen pequeños huecos.
+- Memoria: montones 105 MiB, código 26 MiB, datos fijos 13 MiB; páginas de textura en uso 70 MiB. Falta el total de RAM y VRAM: Vita3K no lo da. Tampoco la carga por núcleo.
+- Fallos corregidos: lectura de música que pisaba la pila, filtro de imagen borroso, accesos a memoria mal alineados y una función que no devolvía la posición de la pila al terminar saltando a otra.
+- **Sin comprobar:** ataque, sonido oído por una persona, sombreadores propios del juego y resto de zonas.
+- Aviso para repetir: probar en PC con `X=-DX_VER` **y** sin él; el último fallo solo se veía sin comprobaciones.
+- Repetir: `tools/compila_vita.sh` (~30 min), `tools/enlaza_vita.sh`, `tools/vita3k.ps1`. En PC: `REUSA=1 tools/pares.sh …`; lista de funciones usadas con `USADAS=150` en `arranque`.
+
+## H7: primera zona en la Vita (25-12-2026, Vita 75, PCH-1101, 3.74)
+Probado con botones grabados (3600 frames: logos, menús, escena inicial, poblado y primera zona, muerte y reaparición). **Nadie lo ha jugado a mano todavía.**
+
+| Qué | Resultado |
+|---|---|
+| Igual que en PC | ✅ 3601 frames, **0 distintos** en lo que se manda dibujar (dos partidas seguidas y con la versión final) |
+| Velocidad jugando | ✅ 60 a la vista: 0 imágenes repetidas en casi todos los tramos de 100; el 95 % de los frames en ≤ 16,74 ms |
+| Cargas | Parones al cambiar de escena: ~0,1, ~0,6, ~1,3 y ~0,16 s (y el arranque) |
+| Picos | Frames de 30–45 ms entre el 2500 y el 3600 (tareas de sonido del juego, `1ba7f60`); el colchón de 3 imágenes los tapa [CPU-bound] |
+| RAM | ≈ 256 MiB reservados ⚠️ (estimado: quedan 109 libres de usuario); límite 381 |
+| Gráfica (VRAM) | Sistema: 4 MiB libres de 112; dentro de vitaGL quedan 11 libres. Cumple, **justo**. La reserva de 24 MiB de RAM de vitaGL llega a 0 libres: vigilar en zonas grandes [VMEM-bound] |
+| Audio | 0,8 ms en el núcleo del juego (cumple); descomprimir cuesta además ~3 ms en otro núcleo |
+| Núcleos 0/1/2/3 | 55–64 / 15–24 / 3 / 15–48 % |
+| Relojes | **444/222/222/166** (los que pone el juego; con 500, que suben a mano, habrá más margen; más calor y desgaste) |
+
+Lo que hubo que arreglar para llegar aquí:
+- Las tareas del juego son hilos reales de la consola (cambiar de pila a mano la cerraba).
+- Recorte de píxeles invisibles y sombreador sin descarte: de ~32 a ~17 ms en el nivel [GPU-bound]. Solo cambian bordes de 1 punto en los logotipos.
+- Registro escrito desde otro núcleo, sonidos descomprimidos con la biblioteca de la consola y efectos visuales preparados al arrancar (la primera niebla paraba 0,37 s).
+- Falsa alarma resuelta: las partidas «distintas» eran porque la prueba arrancaba con la partida guardada de la anterior. Ahora las pruebas guardan en `guardar_pruebas/` y nunca tocan `guardar/`.
+
+Repetir: `tools/vita_datos.sh` (subir datos), `tools/vita_juego.sh` (lanzar, capturar y bajar el registro), `tools/volcado.py` (leer un cierre).
+
+## H6 y H10: salas, MODS, táctil y logros (25-12-2026)
+| Qué | Estado |
+|---|---|
+| Recorrido de salas con mono, original contra traducido | 🖥️ PC: 341 de 343 salas, 0 diferencias reales en lo que se manda dibujar. Repetida una muestra de 24 tras los arreglos: igual |
+| Recorrido completo en Vita3K | 🖥️ Vita3K: **334 de 334 de un tirón**, sin cierres y con las fotos revisadas; memoria estable (montones 102–117 MiB) |
+| Recorrido en la consola | ✅ Vita 76 (n5, 444/222/222/166): **334 de 334 sin cierres**. 318 ✅ · 8 ⚠️ · 8 🟠 · 9 ⬜ (con 9 sin medir de arranque). Lista en `docs/SALAS.md` |
+| Menú MODS (título y pausa): 15 letras, 6 colores, táctil, panel trasero, iconos, fps, zonas, trucos, logros | ✅ Vita 73: abre desde el título, cambia letra y color y vuelve (toques grabados, fotos del propio juego). El resto, 🖥️ PC y Vita3K |
+| Táctil: menús, marcador, L2/R2 en pantalla y panel trasero | 🖥️ PC con toques simulados. ⬜ con dedos |
+| Logros de Steam (22, con imagen y aviso) en el menú del juego; se conservan al volver a abrir | 🖥️ PC; ✅ aviso visto en la Vita 73 |
+| Dibujo a 45 o 30 con lógica a 60, por sala | 🖥️ Vita3K: baja solo y vuelve a 60 al cambiar de sala. ✅ Vita 73: baja solo, pero en las salas pesadas no basta (ver abajo) |
+
+Fallos encontrados con el recorrido y arreglados:
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| ~20 salas negras | Matriz girada en los sombreadores de luz y paleta | `matriz()` en `d3d.h` |
+| Dibujos corruptos tras muchas salas (Vita3K) | No había hueco de 16 MB para leer una página y se pintaba basura [RAM-bound] | Lectura por tiras de 1 MiB, directa a la memoria gráfica |
+| 4 s por imagen en Aquaras (sala 176 y siguientes) | La sala usa más de 72 MB de páginas y se releían en cada frame [VMEM-bound] | Cajones fijos de 16 MiB (4 en VRAM, 4 en memoria normal); una página en uso nunca se suelta |
+| Sin memoria tras 332 salas; 77 lienzos acumulados | El juego pierde los lienzos de luces al salir de algunas salas [RAM-bound] | Se reciclan los de salas anteriores sin uso durante 5 s (quedan ~9) |
+| Fotos de prueba de 7 s | Se escribían a trozos de 3 KB | Media resolución y de un golpe |
+| Cierre con error al salir | El juego destruye partes de Windows que aquí no existen | Salida propia |
+
+### Pendiente: salas pesadas [CPU-bound]
+Salas 36, 40, 78, 146, 155, 170, 171, 217, 225, 255 y 263: 20–25 ms por frame a 444 MHz con combate. Bajar el dibujo a 45 o 30 solo ahorra 1–2 ms, así que **la lógica no llega a 60 y el juego va entre un 20 y un 35 % más lento** ahí.
+- Entre el 60 y el 68 % del tiempo es la fase de dibujo del juego (medido en el PC).
+- Saltarse esa fase entera ❌: lleva lógica dentro; Flynn acaba en otra posición (probado en 5 salas). No hacerlo.
+- Juntar en memoria las funciones usadas en todas las salas (n6): solo ~1 %.
+- Siguiente: ejecutar los eventos de dibujo, pero sin preparar vértices ni sprites en las imágenes que se saltan; y acelerar las funciones del motor más llamadas (`1b28980`, `1c25ff0`, `1b43120`, `x_dispatch`). A 500 MHz se espera ~11 % menos ⚠️.
+
+## Salas y objetos que hay que medir
+| Qué | Por qué |
+|---|---|
+| `rm_citadel_reach_3` | 546 objetos y 20 000 píxeles de ancho |
+| `rm_aquaras_4` y `rm_aquaras_6` | La mayor VRAM (102 y 90 MiB) y 286–360 objetos |
+| `rm_zealocks_citadel_3` | 94 MiB de VRAM |
+| `obj_new_lighting` | Luces: posible límite de GPU |
+| `obj_GUI`, `obj_player` | Código grande, probablemente activo en cada paso |
+
+## Consolas
+Autorizadas por el usuario: 73, 74, 75, 76 y 79. Reservar antes de usar.
+A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista de reservas; la 79 figuraba el 22-12 sin DMR ni CapUnlocker.
+
+## Builds
+| Fecha | VPK (SHA-256) | RAM pico | VRAM pico | Audio | Núcleos 0/1/2/3 | fps | Relojes | Dónde se vio |
+|---|---|---|---|---|---|---|---|---|
+| 24-12-2026 | Medida H2 (`c3d4edfb…8a6c45`) | 51 MiB | 2 MiB | — | 6/57/31/31 % | — | 333/222/41 | Vita 76: barra verde, sin juego |
+| 24-12-2026 | H5, solo `eboot.bin` (`650f7046…4c1333`) | montones 105 MiB | texturas 70 MiB | mezcla 0,1 ms (no es consola) | — | no cuenta | Vita3K | Vita3K: título y primera zona |
+| 25-12-2026 | H7s (`193abe57…9a358a`), no publicable | ≈256 MiB ⚠️ | ≤108 de 112 MiB | 0,8 ms (+3 en otro núcleo) | 64/24/3/48 % máx. | 60 (parones al cargar) | 444/222/222/166 | Vita 75: primera zona |
+| 25-12-2026 | n5 (`ce368c64…1e8543`), no publicable | ≈321 MiB ⚠️ (quedan 43 libres de usuario) | ≤108 de 112 MiB | 0,5 ms de media; 2 de 378 tramos por encima de 1 ms, al cargar (máx. 4) | media 66/12/3/28 % · máx. 100/61/4/84 % | 60 en casi todas las salas; 40–50 en 11 | 444/222/222/166 | Vita 76: 334 salas. Vita 73: título, MODS y zonas |
+| 25-12-2026 | n6 (`d2dfb325…5f74`), no publicable | igual que n5 | igual | igual | — | salas pesadas ~1 % mejor | 444/222/222/166 | Vita 73. En Vita3K, 1601 imágenes iguales al original |
+
+## Recortes (desactivables)
+Ninguno.
