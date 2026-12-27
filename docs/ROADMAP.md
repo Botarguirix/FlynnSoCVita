@@ -21,14 +21,14 @@ Cifras: [VIABILIDAD.md](VIABILIDAD.md). Reglas: [../CLAUDE.md](../CLAUDE.md).
 | H2 | Medida de velocidad | ms de esas funciones en una Vita, con sus relojes anotados. **Aquí se decide si se sigue** | ✅ medido; decisión pendiente (ver H2) |
 | H3 | Título en PC | Menú dibujado y navegable sobre la capa propia | 🖥️ con el código original (ver H3) |
 | H3b | Título en PC, traducido | Todo el juego traducido a C, con los mismos frames que el original | 🖥️ (ver H3b) |
-| H4 | Primera zona en PC | Moverse, saltar, atacar, morir, guardar y continuar | 🖥️ en parte, ya traducido; falta ver el ataque |
+| H4 | Primera zona en PC | Moverse, saltar, atacar, morir, guardar y continuar | 🖥️ hecho, igual que el original: atacar, morir, reaparecer, guardar (archivos idénticos) y cargar |
 | H5 | Vita3K propio | Arranca en `work/vita3k/` con título y primera zona | 🖥️ Vita3K (ver H5) |
-| H6 | Juego completo en Vita3K | Todas las zonas, jefes, mejoras y final, sin cierres | 🖥️ en parte: todas las salas visitadas con mono; falta una partida entera |
+| H6 | Juego completo en Vita3K | Todas las zonas, jefes, mejoras y final, sin cierres | 🖥️ todas las salas, todos los jefes y el final, sin cierres, también en la Vita (ver «Historia y jefes»); falta la partida seguida, a mano |
 | H7 | Primera zona en la Vita | Captura, RAM, VRAM, audio y carga por núcleo | ✅ con botones grabados (ver H7) |
 | H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | 🟠 en parte: 10 salas quedan en 44–54 fps a 444 MHz (ver «Salas pesadas») |
 | H9 | Juego completo en la Vita | Partida entera jugada por una persona | ⬜ |
 | H10 | Acabado | Menú MODS con fuentes, idiomas, portada | 🖥️ hecho en PC y Vita3K; falta verlo en la consola |
-| H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | ⬜ |
+| H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | 🖥️ montado desde una copia limpia con `tools/montar.sh`; falta probar ese VPK en la consola y publicar |
 
 ## H1: qué está comprobado (24-12-2026, solo en PC)
 Lote: 433 funciones del juego (jugador, interfaz, luces y scripts) y las 190 que llaman; todas se traducen.
@@ -189,6 +189,24 @@ Fallos encontrados con el recorrido y arreglados:
 | Fotos de prueba de 7 s | Se escribían a trozos de 3 KB | Media resolución y de un golpe |
 | Cierre con error al salir | El juego destruye partes de Windows que aquí no existen | Salida propia |
 
+### Historia y jefes (27-12-2026, PC y Vita3K; sin consola)
+Un jugador automático (`jefe=N` en `src/plataforma/recorrido.c`) empieza con la historia sin hacer, persigue y ataca. Ayudas: vida infinita, armas dadas, el jefe pierde un 5 % cada 2 s y el último golpe se da de cerca. Las mismas pulsaciones van al programa original y al traducido, y se compara cada imagen.
+
+| Prueba | Resultado |
+|---|---|
+| Bora, Kravios, Xellios, Imbra y Zealock (sus dos formas), dragón de Rozia, huida con Dex | 41 552 imágenes; victorias y cambios de sala en la misma imagen que el original |
+| Final | Tras Zealock pasa solo a la pantalla de fin y al menú |
+| Morir, reaparecer, guardar y cargar | Igual; los tres archivos de guardado, idénticos byte a byte |
+| Pausa, inventario y combate al azar (3 zonas, 9 000 imágenes cada una) | 0 distintas |
+| Las 343 salas, con todo desbloqueado y con la historia sin hacer | 52 960 imágenes, sin cierres |
+
+- En unas 100 imágenes la comparación avisa de diferencias: son huecos sin uso de los datos de dibujo, con restos de memoria. Mirado en 7 de ellas, de rachas distintas: foto idéntica píxel a píxel.
+- La primera pulsación en el título solo adelanta el rótulo: el original hace lo mismo.
+- No cubre: la partida seguida de principio a fin, ni puertas y objetos que dependen de lo hecho antes.
+
+### Montar desde cero (27-12-2026)
+`tools/montar.sh` en una carpeta personal vacía, solo con los archivos del repositorio y VitaSDK: 102 archivos de datos idénticos a los de trabajo y arranca en Vita3K. Destapó un fallo: el planificador no analizaba dos funciones escritas a mano (`1d7896b`, `1d787e8`) y quien las llamaba no les pasaba el número. En la copia de trabajo no se veía porque el plan era anterior. Arreglado (`PROPIA_VIV` en `tools/x86c.py`): 28 575 funciones generadas, 0 distintas. Para no repetir 30 min, 333 de los 342 compilados se copiaron de la copia de trabajo tras comprobar que su código era idéntico.
+
 ### Salas pesadas [CPU-bound] (✅ medido en la Vita 73, 444 MHz, con combate)
 Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
 
@@ -213,7 +231,8 @@ Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
 - **A 45 y 30**: los eventos de dibujo se ejecutan, pero el motor no prepara los dibujos que no se van a ver. La partida no cambia (posición, estado y cámara iguales en 5 salas).
 - Saltarse la fase de dibujo entera ❌: lleva lógica dentro; Flynn acaba en otra posición (probado en 5 salas). No hacerlo.
 - Juntar en memoria las funciones usadas en todas las salas (n6): solo ~1 %.
-- Lo que queda está repartido: ninguna función pasa del 4 %. Candidatos: la mezcla de sonido (0,6–1 ms) en otro núcleo, y `1b9dd30`, `1c91d60`, `1bdeda0`. A 500 MHz se espera ~11 % menos ⚠️ (sin medir).
+- n10: otras cuatro piezas nativas (`1b9dd30`, `1bdeda0`, `1b54540`, `1c91d60`), 0 diferencias en 11 millones de llamadas. En el PC apenas se nota: ~8 % en la sala 170, nada en la 255 y la 263. Sin medir en la consola.
+- Lo que queda está repartido: ninguna función pasa del 4 %. La mezcla de sonido (0,6–1 ms) en otro núcleo no se ha hecho: el código traducido comparte variables y no puede correr en dos núcleos a la vez; habría que rehacer el mezclador entero. A 500 MHz se espera ~11 % menos ⚠️ (sin medir).
 
 ## Salas y objetos que hay que medir
 | Qué | Por qué |
@@ -223,6 +242,31 @@ Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
 | `rm_zealocks_citadel_3` | 94 MiB de VRAM |
 | `obj_new_lighting` | Luces: posible límite de GPU |
 | `obj_GUI`, `obj_player` | Código grande, probablemente activo en cada paso |
+
+### Lentitud jugando a mano y conversaciones (27-12-2026, Vita 75, 444 MHz)
+- Dos registros de partidas jugadas a mano (Vitas 73 y 75) tenían ratos de 20 a 43 ms que los recorridos no vieron. [CPU-bound]: pintar solo 3 ms.
+- **Causa ✅:** el cuadro de texto. El juego pide unas 240 letras por imagen y por cada una el motor recorría la frase dos veces, pedía y soltaba memoria y echaba un cerrojo.
+- **Arreglo (n12):** buscar la letra de un recorrido (`1b582d0`, `1b5b310`, `1b5b170`), letras sueltas ya hechas y compartidas (`1b24120`, `1b23390`) y soltar textos sin cerrojo (`401a30`).
+
+| Conversación de la sala 139 | n10 | n11 | n12 |
+|---|---|---|---|
+| ms por imagen (dos tramos de 100) | 22,8 / 24,9 | 19,7 / 21,0 | **16,7 / 17,7** |
+
+- Comprobado: 0 diferencias en 145 000 letras del juego y 180 000 al azar (1 a 4 bytes). Con la n12 en el PC: 30 000 imágenes de menús y mono, 10 776 de conversaciones y las 343 salas, iguales al original.
+- **Sonido:** en combate no cumple 1 ms siempre. n14: tono, volumen y paso a 16 bits más rápidos (61 millones de muestras y 150 000 mezclas al azar idénticas en el PC; la rama de la consola, sin cotejar bit a bit).
+
+| Pelea | n12: media · tramos > 1 ms | n14: media · tramos > 1 ms |
+|---|---|---|
+| Sala 152 | 0,97 ms · 21 de 51 | 0,81 ms · 13 de 46 |
+| Sala 235 | 0,93 ms · 21 de 51 | 0,87 ms · 17 de 46 |
+
+- **Jefes en la Vita ✅:** Bora, Kravios, Xellios, Imbra, Zealock (dos formas) y la pantalla de fin, sin cierres. Media de 17,7 a 18,7 ms. Lo más lento es después de ganar (28–36 ms unos segundos): decenas de monedas rebotando.
+- **Salas pesadas:** casi igual que la n8 (18,5–21,3 ms); la 40 sube a 60.
+
+## Lo siguiente
+1. Sonido por debajo de 1 ms también en combate: llevar tono y suma de voces a otro núcleo.
+2. Monedas tras los jefes (`obj_pickup_currency`) y las 9 salas a 47–54 fps.
+3. A mano: táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
 
 ## Consolas
 Autorizadas por el usuario: 73, 74, 75, 76 y 79. Reservar antes de usar.
@@ -237,6 +281,9 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 25-12-2026 | n5 (`ce368c64…1e8543`), no publicable | ≈321 MiB ⚠️ (quedan 43 libres de usuario) | ≤108 de 112 MiB | 0,5 ms de media; 2 de 378 tramos por encima de 1 ms, al cargar (máx. 4) | media 66/12/3/28 % · máx. 100/61/4/84 % | 60 en casi todas las salas; 40–50 en 11 | 444/222/222/166 | Vita 76: 334 salas. Vita 73: título, MODS y zonas |
 | 25-12-2026 | n6 (`d2dfb325…5f74`), no publicable | igual que n5 | igual | igual | — | salas pesadas ~1 % mejor | 444/222/222/166 | Vita 73. En Vita3K, 1601 imágenes iguales al original |
 | 25-12-2026 | n9 (`f5a4ce9f…83ef`), no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤108 de 112 MiB ⚠️ | 0,46 ms de media; 2 de 378 tramos por encima de 1 ms, al cargar (máx. 3,6) | media 46/12/21/22 % · máx. 100/59/42/65 % | 60 en casi todas; 44–54 en 10 | 444/222/222/166 | Vita 73: 334 salas sin cierres, zonas, título y MODS. Vita3K: 334 salas y 1601 imágenes iguales al original (n8) |
+| 27-12-2026 | n10 (`abd74bea…dbc1c2`), no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K, sin consola**: 343 salas y todos los jefes hasta el final sin cierres; 1601 imágenes iguales al original |
+| 27-12-2026 | n11 (`a4d078a6…bc7c3a`), no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K**: n10 + textos más rápidos; conversación de la 139 y rancho vistos; 10 776 imágenes iguales al original en el PC |
+| 27-12-2026 | n14 (`370e6cf8…0ce675`), no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤111 de 112 MiB ⚠️ | en combate 0,81–0,87 ms de media; 30 de 92 tramos por encima de 1 ms (máx. 1,65) | en jefes, media 58/26/14/22 % · máx. 94/78/36/60 % | 60 en casi todas; 47–54 en 9 salas; jefes ~56 | 444/222/222/166 | Vita 75: conversación, jefes 152 y 235 y 12 salas pesadas (los demás jefes, final y partida nueva, con n12 y n13). Vita3K: 1601 imágenes iguales al original |
 
 ## Recortes (desactivables)
 Ninguno.

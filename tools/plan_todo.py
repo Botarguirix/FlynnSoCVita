@@ -21,7 +21,7 @@ def real(v):
     return True
 def tras(va):
     """registros vivos justo despues de cada llamada directa"""
-    if va in x86c.PROPIA: return va, [], 4, [], [], []
+    if va in x86c.PROPIA: return va, x86c.PROPIA_VIV.get(va, []), 4, [], [], []
     T = censo.T; f = Fn(T, va); UD = {a: usodef(f, a) for a in f.ins}; inn = {a: set(UD[a][0]) for a in f.ins}; pred = collections.defaultdict(list)
     for a in f.ins:
         if f.ins[a][0] == 'call' and not (f.ins[a][1].startswith('0x') and num(f.ins[a][1]) in x86c.RTL): UD[a] = (UD[a][0], {'eax', 'edx'})

@@ -105,13 +105,16 @@ PROPIA.update({0x1d7896b: _E('uint64_t v=(uint64_t)x_d2i_trunc(g_x[0].d[0]);'), 
                0x1d78330: _E('int64_t a=(int64_t)M64(esp+4u),b=(int64_t)M64(esp+12u);uint64_t v=(uint64_t)(a==(int32_t)a&&b==(int32_t)b&&b!=-1?(int64_t)((int32_t)a/(int32_t)b):a/b);', 16),
                0x1d78af0: _E('uint64_t v=M64(esp+4u)*M64(esp+12u);', 16),
                0x1d8b38d: _E('float f=AF(esp+4u);uint64_t v=f>=-2147483648.0f&&f<=2147483648.0f?x_r32f(f):0;')})      # lrintf; fuera de rango, 0
+PROPIA_VIV = {0x1d7896b: ['eax', 'xmm0'], 0x1d787e8: ['xmm0']} # lo que reciben fuera de lo normal: al no analizarse, hay que decirlo o quien las llama no se lo pasa
 # las mismas, escritas en el sitio de la llamada
 INL = {0x1d7896b: _I64 % 'x0.d[0]', 0x1d787e8: _I64 % 'x0.f[0]', 0x1d8b38d: '{float f_=AF(esp);eax=f_>=-2147483648.0f&&f_<=2147483648.0f?x_r32f(f_):0;}'}
 # las que la plataforma sustituye (src/plataforma/gancho.c): la traducida queda como O_...
 GANCHO = {0x1cafa50, 0x1caff30, 0x1ba3c90, 0x1b96840, 0x1d357a0, 0x1c5f020, 0x1c5f160, 0x1cb02f0,
           0x1d341b0, 0x1d351c0, 0x1d34d10, 0x1d341f0, 0x1d35340, 0x1d34120, 0x1d34c90, 0x1d34c70, 0x1d34010}  # musica: src/vita/musica.c
 # sustituidas tambien (src/plataforma/nativas.c), pero con la misma retirada de pila que la original: quien las llama no cambia
-NATIVA = {0x1b28980, 0x1b33750, 0x1b337f0, 0x4018b0, 0x1b43120, 0x1c25ff0, 0x1c18e20, 0x1bcdb40}
+# trozos sueltos escritos a mano: se ponen delante de la etiqueta (el resto de la funcion sigue traducido)
+TROZO = {0x1cb06c0: '{extern void x_a16(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);x_a16(ebx,esi,edx,x2.u[0],x3.u[0],x4.u[0]);goto L_1cb06e4;}'}
+NATIVA = {0x1b28980, 0x1b33750, 0x1b337f0, 0x4018b0, 0x1b43120, 0x1c25ff0, 0x1c18e20, 0x1bcdb40, 0x1b9dd30, 0x1bdeda0, 0x1b54540, 0x1c91d60, 0x1b5b310, 0x1b5b170, 0x1b582d0, 0x1b24120, 0x1b23390, 0x401a30}
 RTL[SETJMP] = ('{x_jb*j=x_jbuf(M32(esp));j->r[0]=ebx;j->r[1]=esi;j->r[2]=edi;j->r[3]=ebp;j->r[4]=esp;j->st=x_marca();}eax=(uint32_t)setjmp(x_jbuf(M32(esp))->b);if(eax){x_jb*j=x_jult;ebx=j->r[0];esi=j->r[1];edi=j->r[2];ebp=j->r[3];esp=j->r[4];x_vuelve(j->st);}', ('ebx', 'esi', 'edi', 'ebp'), ('eax', 'ecx', 'edx'))
 XRET = {0x1d78a80}        # devuelven en xmm0 sin leerlo
 
@@ -886,7 +889,7 @@ class Fn:
                 c = self.trampa(a, str(e))
             body.append((a, c)); s = self.succ[a]; self.anota(a)
             nx = self.ins[a][2] if s and self.ins[a][0] != 'jmp' else None
-        txt = '\n'.join('%s%s' % ('L_%x:CV(0x%xu);' % (b[0], b[0]) if b[0] in self.labels else '', b[1]) if isinstance(b, tuple) else b for b in body)
+        txt = '\n'.join('%s%s' % ('L_%x:CV(0x%xu);' % (b[0], b[0]) + TROZO.get(b[0], '') if b[0] in self.labels else '', b[1]) if isinstance(b, tuple) else b for b in body)
         # tablas de datos dentro del codigo (switch de dos niveles de MSVC): se copian al C
         tabs = {}
         def tab(m):

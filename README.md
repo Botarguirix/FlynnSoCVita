@@ -96,16 +96,18 @@ En *Automático*, una sala que no llega a 55 se dibuja a 45 o a 30 mientras dura
 
 ### Compilar
 
-En WSL, con VitaSDK y tu copia del juego:
+En WSL (Ubuntu), con [VitaSDK](https://vitasdk.org/), sus bibliotecas vitaGL, vitaShaRK, mathneon, libvorbis y libogg, `gcc` y Python 3 con Pillow. Una sola orden hace todo, desde tu copia de Steam hasta el VPK y los datos:
 
 ```bash
-tools/juego_entero.sh          # traduce el programa de tu copia
-tools/compila_vita.sh          # lo compila para la Vita (~30 min)
-tools/enlaza_vita.sh CARPETA   # une el motor y el juego
-tools/empaqueta.sh NOMBRE eboot.bin   # (Git Bash) hace el VPK
+tools/montar.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Flynn Son of Crimson"
 ```
 
-`tools/letras.py` prepara las letras y `tools/logros_steam.py` baja los logros. Los pasos completos y las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
+- Tarda alrededor de una hora y deja en `build/montado/` el archivo `flynn.vpk` y la carpeta `datos/`, que se copia a `ux0:data/flynn/`.
+- Primero comprueba que está todo y que tu copia es la build 7784974. Si se corta, se repite: solo rehace lo que falta.
+- `LETRAS=carpeta` añade los tipos de letra `.ttf` del menú MODS. `VGL=carpeta` indica dónde están las bibliotecas si no están en VitaSDK.
+- El resultado lleva el juego traducido: es **solo para ti**. No lo compartas.
+
+Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Créditos
 
@@ -130,5 +132,7 @@ Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's prog
 **Requirements:** HENkaku/HENlo, VitaShell, `libshacccg.suprx`, DMR, CapUnlocker, about 800 MB free. The game sets 444/222 MHz; raising it to 500 is up to you (more heat and wear).
 
 **Controls:** D-pad/left stick move · ✕ jump · □ attack · ○ roll · △ heal · L switch magic · R switch weapon · lower-left of the screen or left rear pad = L2 (cast magic) · lower-right or right rear pad = R2 (crimson power) · tap the HUD to heal or switch · tap menu entries · SELECT inventory · START menu.
+
+**Build:** in WSL, with VitaSDK (vitaGL, vitaShaRK, mathneon, libvorbis, libogg), gcc and Python 3 with Pillow, run `tools/montar.sh "GAME FOLDER"`. It takes about an hour and leaves `flynn.vpk` and `datos/` (copy it to `ux0:data/flynn/`) in `build/montado/`.
 
 **MODS menu** (title and pause): font, text colour, touch screen, rear touchpad, button icons, frame rate (Auto/60/45/30, game logic always at 60), go to a zone, cheats, and the 22 Steam achievements stored locally.

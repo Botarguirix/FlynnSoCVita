@@ -8,4 +8,5 @@ paso() { local s=$1; shift; python3 "$@" > todo/$s.txt 2>&1 || { echo "FALLO $s"
 paso tr_m $P/traduce_todo.py . todo/plan.pkl todo/m 1b0b7f0 1d77000
 paso tr_c $P/traduce_todo.py . todo/plan.pkl todo/c 1d77000 1db9000
 paso tr_g $P/traduce_todo.py . todo/plan.pkl todo/g 0 1b0b7f0
+[ -n "$SOLOC" ] && exit 0 # para la Vita no hace falta la version de PC
 cd todo && bash $P/compila_todo.sh m c g
