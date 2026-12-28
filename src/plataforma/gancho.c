@@ -41,8 +41,9 @@ uint32_t g_mezcla_us;
 #define RELOJ(t)
 #define MIDE(t)
 #endif
+void mezcla_ini(uint32_t, uint32_t, uint32_t); int mezcla_fin(void); /* mezcla.c */
 void (*g_sonido)(uint32_t aparato, const void *d, uint32_t n);
-uint64_t F_1cb02f0(uint32_t esp, uint32_t ecx, uint32_t edx) { uint32_t a = M32(esp + 4), d = M32(esp + 8), n = M32(esp + 12); RELOJ(t0); uint64_t r = O_1cb02f0(esp, ecx, edx); MIDE(t0); if (g_sonido && d) g_sonido(a, P(d), n); return r; }
+uint64_t F_1cb02f0(uint32_t esp, uint32_t ecx, uint32_t edx) { uint32_t a = M32(esp + 4), d = M32(esp + 8), n = M32(esp + 12); RELOJ(t0); mezcla_ini(a, d, n); uint64_t r = O_1cb02f0(esp, ecx, edx); int ya = mezcla_fin(); MIDE(t0); if (!ya && g_sonido && d) g_sonido(a, P(d), n); return r; }
 #ifndef __vita__ /* en el PC la musica sigue por el camino traducido; en la consola, src/vita/musica.c */
 #define V(a) uint64_t O_##a(uint32_t, uint32_t, uint32_t); uint64_t F_##a(uint32_t s, uint32_t c, uint32_t d) { return O_##a(s, c, d); }
 V(1d341b0) V(1d351c0) V(1d34d10) V(1d341f0) V(1d35340) V(1d34120) V(1d34c90) V(1d34c70) V(1d34010)
