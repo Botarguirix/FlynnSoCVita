@@ -332,6 +332,7 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 27-12-2026 | n21, con PGO; descartada | 3 MiB más que la n20 | igual | igual | salas pesadas, 87/16/23/24 % | sin mejora | 444/222/222/166 | Vita 79: 12 salas pesadas. Vita3K: 1601 imágenes iguales |
 | 27-12-2026 | n22: n20 + controles nuevos, sin PGO; no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K**: 1601 imágenes iguales; toques comprobados |
 | 28-12-2026 | n23 (`12d71d1b…b2a0f5`): n22 + elegir mando; no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤109 de 112 MiB ⚠️ | en el jefe 152, núcleo del juego 0,15 ms (máx. 0,21); mezcla en el núcleo 1, 0,70 ms (máx. 1,13) | jefe 152, media 49/17/18/21 % · máx. 62/48/19/39 % | jefe 152 a 60 (16,71 ms; un tirón de 99,5) | 444/222/222/166 | Vita 73: elegir mando y jefe 152 hasta vencerlo. Vita3K: 1601 imágenes iguales y el mismo jefe |
+| 28-12-2026 | **0.2.0-alpha** (release pública, solo el convertidor; `0a422fbf…012cb`), código `050c37f`; no publicable el VPK | igual que n23 | igual | igual | igual | igual | 444/222/222/166 | El zip publicado, probado desde una carpeta vacía: 102 datos y el programa idénticos a los de la n23 |
 
 ## Recortes (desactivables)
 Ninguno.
