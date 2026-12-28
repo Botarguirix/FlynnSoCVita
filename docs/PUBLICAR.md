@@ -16,8 +16,8 @@ La Vita necesita HENkaku/HENlo, `libshacccg.suprx`, [DMR](https://github.com/Gra
 - Menú MODS: 15 tipos de letra, colores, imágenes por segundo, ir a una zona, trucos y los 22 logros. Todo sale de tu copia del juego.
 
 ## Medido en una PS Vita real (444/222 MHz)
-- Las 334 salas recorridas y todos los jefes hasta el final, sin cierres.
-- 60 fps en casi todo, también en los dos jefes medidos con esta versión. 5 salas muy cargadas bajan a 48–52.
+- Con el VPK que genera este convertidor: una conversación, dos jefes y las 12 salas más pesadas, sin cierres. Los dos jefes van a 60 fps; 5 salas muy cargadas bajan a 48–52.
+- Con versiones anteriores: las 334 salas y todos los jefes hasta el final, sin cierres y a 60 fps en casi todo.
 - Memoria: unos 331 de 381 MiB. Gráfica: hasta 111 de 112 MiB.
 
 ## Problemas conocidos
