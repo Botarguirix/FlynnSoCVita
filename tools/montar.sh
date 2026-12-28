@@ -16,6 +16,7 @@ cmp() { [ "$(sha256sum "$1" | cut -c1-64)" = "$2" ] || { echo "$(basename "$1") 
 cmp "$J/Flynn Son of Crimson.exe" ae2ff96a96eaa0e98ddf9b040c1551e554b1bd52ebf89bff86b7c16501d1cde8
 cmp "$J/data.win" 1ba1193c4d18e4c26ef652c894f9e51c8303bc1684434ebb08df3f153df9e732
 paso() { local n=$1 t=$(date +%s); shift; echo "== $n"; "$@" > $B/montar_$n.txt 2>&1 || { echo "FALLO en $n:"; tail -5 $B/montar_$n.txt; exit 1; }; echo "   $(( $(date +%s)-t )) s"; }
+mkdir -p $B; ln -sfn "$P" $B/port; T=$B/port/tools # por este enlace, la carpeta puede llevar espacios en el nombre
 set -o pipefail; mkdir -p $B/vgl $B/vita "$S/datos" "$S/app"
 cp -u "$L"/lib/lib{vitaGL,vitashark,mathneon,SceShaccCgExt,vorbisfile,vorbis,ogg}.a $B/vgl/; cp -u "$L"/include/vitaGL.h $B/vgl/; cp -ru "$L"/include/{vorbis,ogg} $B/vgl/
 [ -f $B/dis5.txt ] || paso desmontar bash $T/desensamblar.sh "$J/Flynn Son of Crimson.exe" $B
