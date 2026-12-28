@@ -309,6 +309,16 @@ Queda:
 4. A mano: L y R, táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
 5. Dos VPK, de jugar y de pruebas (guía 29 de VitaComun4Claude), y conversión de datos en la propia Vita (guía 24).
 
+## Reglas 35 y 36 de VitaComun4Claude (herramienta y release, 28-12-2026)
+
+Comparado con la 0.2.0-alpha publicada. **Sin cambios hechos todavía.**
+
+- ✅ La herramienta (convertidor) va adjunta a la release, comprueba el juego por SHA-256 y convierte en el PC de cada uno.
+- ✅ No hay VPK público porque llevaría el juego traducido; lo dicen el README y las notas.
+- ⬜ Admitir imágenes propias para la LiveArea (hoy solo se puede cambiando los archivos de `recursos/`).
+- ⬜ Dejar el VPK personal en `build/personal/` (hoy `build/montado/`) y que diga qué lleva.
+- ⚠️ `src/vita/laminas.h` está publicado: es una lista de números (qué láminas usa cada sala) sacada de recorrer el juego. La regla 35 no deja subir tablas sacadas de sus gráficos. **El usuario decidió dejarla (28-12-2026):** excepción solo para esta tabla.
+
 ## Consolas
 Autorizadas por el usuario: 73, 74, 75, 76 y 79. Reservar antes de usar.
 A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista de reservas; la 79 figuraba el 22-12 sin DMR ni CapUnlocker.
