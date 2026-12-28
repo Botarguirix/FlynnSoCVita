@@ -10,7 +10,7 @@
 
 Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
 
-**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En unas 10 salas muy cargadas el juego baja a 44–54 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 5 salas muy cargadas baja a 48–52 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
 
 ### 🤖 Proyecto 100 % "vibecoded"
 
@@ -52,9 +52,11 @@ Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
 
 ### Instalación
 
-1. Genera el VPK y los datos desde tu copia (ver «Compilar»).
-2. Copia los datos a `ux0:data/flynn/` e instala el VPK con VitaShell.
-3. Abre el juego. Las partidas se guardan en `ux0:data/flynn/guardar/`.
+1. Descarga `FlynnSoCVita-…-convertidor.zip` de [Releases](https://github.com/Botarguirix/FlynnSoCVita/releases) y descomprímelo.
+   No hay VPK para descargar: llevaría el juego traducido, así que lo genera cada uno con su copia.
+2. Doble clic en **`CONVERTIR.bat`**. Busca el juego en Steam, comprueba la versión y deja en `build/montado/` el `flynn.vpk`, la carpeta `datos/` y un `LEEME.txt`. Requisitos en «Compilar».
+3. Copia lo que hay dentro de `datos/` a `ux0:data/flynn/` e instala el VPK con VitaShell.
+4. Abre el juego. Las partidas se guardan en `ux0:data/flynn/guardar/`.
 
 ### Controles
 
@@ -92,11 +94,18 @@ Está en el título y en la pausa, con el mismo aspecto que los menús del juego
 | Trucos | Vida infinita, desbloquear todo, rellenar |
 | Logros | Los 22 logros de Steam, con su imagen, guardados en la consola |
 
-En *Automático*, una sala que no llega a 55 se dibuja a 45 o a 30 mientras dura, y vuelve a 60 en la siguiente.
+En *Automático*, una sala que no llega a 55 se dibuja a 45 o a 30, y vuelve a 60 en cuanto sobra tiempo.
 
 ### Compilar
 
-En WSL (Ubuntu), con [VitaSDK](https://vitasdk.org/), sus bibliotecas vitaGL, vitaShaRK, mathneon, libvorbis y libogg, `gcc` y Python 3 con Pillow. Una sola orden hace todo, desde tu copia de Steam hasta el VPK y los datos:
+En WSL (Ubuntu), con [VitaSDK](https://vitasdk.org/), sus bibliotecas vitaGL, vitaShaRK, mathneon, libvorbis y libogg, `gcc` y Python 3 con Pillow. Es lo que usa `CONVERTIR.bat`; no instala nada por su cuenta y, si falta algo, dice qué:
+
+```bash
+sudo apt install gcc binutils python3 python3-pil git cmake curl
+./vdpm vitaGL vitaShaRK libmathneon SceShaccCgExt libvorbis libogg   # en la carpeta vdpm, tras instalar VitaSDK
+```
+
+A mano, una sola orden hace todo, desde tu copia de Steam hasta el VPK y los datos:
 
 ```bash
 tools/montar.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Flynn Son of Crimson"
@@ -104,7 +113,7 @@ tools/montar.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Flynn Son of 
 
 - Tarda alrededor de una hora y deja en `build/montado/` el archivo `flynn.vpk` y la carpeta `datos/`, que se copia a `ux0:data/flynn/`.
 - Primero comprueba que está todo y que tu copia es la build 7784974. Si se corta, se repite: solo rehace lo que falta.
-- `LETRAS=carpeta` añade los tipos de letra `.ttf` del menú MODS. `VGL=carpeta` indica dónde están las bibliotecas si no están en VitaSDK.
+- `LETRAS=recursos/letras` añade los tipos de letra del menú MODS (`CONVERTIR.bat` lo hace solo). `VGL=carpeta` indica dónde están las bibliotecas si no están en VitaSDK.
 - El resultado lleva el juego traducido: es **solo para ti**. No lo compartas.
 
 Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -115,13 +124,13 @@ Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Documentación
 
-[Roadmap](docs/ROADMAP.md) · [Viabilidad](docs/VIABILIDAD.md) · [Salas](docs/SALAS.md)
+[Roadmap](docs/ROADMAP.md) · [Viabilidad](docs/VIABILIDAD.md) · [Salas](docs/SALAS.md) · [Notas de versión](docs/PUBLICAR.md)
 
 ## English
 
 Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
 
-**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. About 10 very busy rooms drop to 44–54 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 5 very busy rooms drop to 48–52 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
 
 **100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 
@@ -133,6 +142,8 @@ Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's prog
 
 **Controls:** D-pad/left stick move · ✕ jump · □ attack · ○ roll · △ heal · L switch magic · R switch weapon · lower-left of the screen or left rear pad = L2 (cast magic) · lower-right or right rear pad = R2 (crimson power) · tap the HUD to heal or switch · tap menu entries · SELECT inventory · START menu.
 
-**Build:** in WSL, with VitaSDK (vitaGL, vitaShaRK, mathneon, libvorbis, libogg), gcc and Python 3 with Pillow, run `tools/montar.sh "GAME FOLDER"`. It takes about an hour and leaves `flynn.vpk` and `datos/` (copy it to `ux0:data/flynn/`) in `build/montado/`.
+**Easy way:** download `FlynnSoCVita-…-convertidor.zip` from [Releases](https://github.com/Botarguirix/FlynnSoCVita/releases), unzip it and double-click `CONVERTIR.bat`. There is no VPK to download, because it would contain the translated game: everyone builds their own from their own copy.
+
+**Build by hand:** in WSL, with VitaSDK (vitaGL, vitaShaRK, mathneon, libvorbis, libogg), gcc and Python 3 with Pillow, run `tools/montar.sh "GAME FOLDER"`. It takes about an hour and leaves `flynn.vpk` and `datos/` (copy it to `ux0:data/flynn/`) in `build/montado/`.
 
 **MODS menu** (title and pause): font, text colour, touch screen, rear touchpad, button icons, frame rate (Auto/60/45/30, game logic always at 60), go to a zone, cheats, and the 22 Steam achievements stored locally.

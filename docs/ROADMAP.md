@@ -25,10 +25,10 @@ Cifras: [VIABILIDAD.md](VIABILIDAD.md). Reglas: [../CLAUDE.md](../CLAUDE.md).
 | H5 | Vita3K propio | Arranca en `work/vita3k/` con título y primera zona | 🖥️ Vita3K (ver H5) |
 | H6 | Juego completo en Vita3K | Todas las zonas, jefes, mejoras y final, sin cierres | 🖥️ todas las salas, todos los jefes y el final, sin cierres, también en la Vita (ver «Historia y jefes»); falta la partida seguida, a mano |
 | H7 | Primera zona en la Vita | Captura, RAM, VRAM, audio y carga por núcleo | ✅ con botones grabados (ver H7) |
-| H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | 🟠 en parte: 10 salas quedan en 44–54 fps a 444 MHz (ver «Salas pesadas») |
+| H8 | 60 fps en la Vita | Salas pesadas y jefes medidos | 🟠 en parte: jefes a 60; 5 salas quedan en 48–52 fps a 444 MHz (ver «Lo siguiente») |
 | H9 | Juego completo en la Vita | Partida entera jugada por una persona | ⬜ |
 | H10 | Acabado | Menú MODS con fuentes, idiomas, portada | 🖥️ hecho en PC y Vita3K; falta verlo en la consola |
-| H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | 🖥️ montado desde una copia limpia con `tools/montar.sh`; falta probar ese VPK en la consola y publicar |
+| H11 | Publicar | Motor + convertidor, sin nada del juego, probado desde cero | 🖥️ `CONVERTIR.bat` y `tools/haz_publico.py`; notas en [PUBLICAR.md](PUBLICAR.md) |
 
 ## H1: qué está comprobado (24-12-2026, solo en PC)
 Lote: 433 funciones del juego (jugador, interfaz, luces y scripts) y las 190 que llaman; todas se traducen.
@@ -262,16 +262,24 @@ Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
 
 - **Jefes en la Vita ✅:** Bora, Kravios, Xellios, Imbra, Zealock (dos formas) y la pantalla de fin, sin cierres. Media de 17,7 a 18,7 ms por paso del juego. **Ojo:** eso es la velocidad de la lógica; en esas peleas el regulador dejó el dibujo a 45 o 30 imágenes y no volvía a subir hasta salir de la sala.
 - **Lentitud tras ganar (28–36 ms unos segundos), causa ✅:** no son las cuentas de las monedas, sino su sonido. El juego volvía a descomprimir el mismo efecto cada vez que sonaba (272 esperas por 100 imágenes, ~11 ms cada una, 21 ms de descompresión por imagen). [CPU-bound] En el resto del juego pasaba 20–50 veces por 100 imágenes.
-- **Arreglo (n16, sin medir en la consola):** los efectos de hasta 1,5 MiB se descomprimen una vez y se guardan (tope 10 MiB, `src/vita/musica.c`; `sincortos` lo quita). El regulador vuelve a subir a 45 y 60 tras 3 s con tiempo de sobra; si sale mal, espera cada vez más.
+- **Arreglo (n16, ✅ en la Vita 75):** los efectos de hasta 1,5 MiB se descomprimen una vez y se guardan (tope 10 MiB, `src/vita/musica.c`; `sincortos` lo quita). El regulador vuelve a subir a 45 y 60 tras 3 s con tiempo de sobra; si sale mal, espera cada vez más.
 - **Salas pesadas:** casi igual que la n8 (18,5–21,3 ms); la 40 sube a 60.
 
 ## Lo siguiente
-1. **Medir la n15 en la consola.** La mezcla de sonido pasa al núcleo 1: el del juego solo apunta las voces y copia sus muestras; la otra tarea no toca la memoria del juego (`src/plataforma/mezcla.c`). Con un archivo `mezclaaqui` vuelve a lo de antes; con `pruebamezcla` hace la autoprueba.
-   - PC: 0 distintas en 50 millones de muestras (343 salas, dos jefes, una conversación, cuatro salas con mono) y 52 960 imágenes iguales salvo los 12 avisos inocuos.
-   - Vita3K: 1601 imágenes iguales; autoprueba de 3,2 millones de muestras con la misma firma que el PC (`8a2088171b52efd9`).
-   - En la consola: **sin medir** (el 27-12-2026 la 75 y la 76 tenían abiertas aplicaciones de otros).
-2. Medir la n16 tras los jefes y revisar las 9 salas pesadas.
-3. A mano: táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
+**Medido con la n16 (Vita 75, 444/222, 27-12-2026) ✅**
+
+| | n14 | n16 |
+|---|---|---|
+| Jefes 152 y 235: imágenes repetidas por cada 100 refrescos | ~50 en media pelea | 0, salvo al cargar |
+| Tras ganar (monedas), trabajo del juego | 22–28 ms | 8–11 ms |
+| Sonido en el núcleo del juego | 0,81–0,87 ms | 0,15 ms |
+| Salas pesadas, velocidad de la lógica | 47–54 fps en 9 | 48–52 en 5 (36, 78, 155, 255, 263) y 54–57 en otras 5 (170, 171, 217, 225, 284) |
+
+1. Parones al cargar láminas: 1,3 s una vez en mitad de la pelea de la sala 152 (lámina de enemigos de 4096×4096) y en la conversación de la 139. [bandwidth-bound] Ya pasaba en la n14.
+2. Las 5 salas pesadas que quedan. [CPU-bound]
+3. La mezcla pasa a veces de 1 ms por imagen, ya fuera del núcleo del juego.
+4. A mano: táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
+5. Dos VPK, de jugar y de pruebas (guía 29 de VitaComun4Claude), y conversión de datos en la propia Vita (guía 24).
 
 ## Consolas
 Autorizadas por el usuario: 73, 74, 75, 76 y 79. Reservar antes de usar.
@@ -290,7 +298,7 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 27-12-2026 | n11 (`a4d078a6…bc7c3a`), no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K**: n10 + textos más rápidos; conversación de la 139 y rancho vistos; 10 776 imágenes iguales al original en el PC |
 | 27-12-2026 | n14 (`370e6cf8…0ce675`), no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤111 de 112 MiB ⚠️ | en combate 0,81–0,87 ms de media; 30 de 92 tramos por encima de 1 ms (máx. 1,65) | en jefes, media 58/26/14/22 % · máx. 94/78/36/60 % | lógica: 60 en casi todas, 47–54 en 9 salas, jefes ~56; el dibujo baja a 45/30 en esas salas y peleas | 444/222/222/166 | Vita 75: conversación, jefes 152 y 235 y 12 salas pesadas (los demás jefes, final y partida nueva, con n12 y n13). Vita3K: 1601 imágenes iguales al original |
 | 27-12-2026 | n15 (`955446c0…0c1b52`), no publicable | sin medir | sin medir | sin medir en consola | sin medir | sin medir | — | Solo Vita3K: 1601 imágenes iguales al original y autoprueba de sonido correcta |
-| 27-12-2026 | n16 (`af38657e…97124f`), no publicable | sin medir | sin medir | sin medir en consola | sin medir | sin medir | — | Solo Vita3K: 1601 imágenes iguales al original y mismo sonido con y sin efectos guardados |
+| 27-12-2026 | n16 (`af38657e…97124f`), no publicable | ≈331 MiB ⚠️ (quedan 33 libres de usuario) | ≤111 de 112 MiB ⚠️ | en jefes, núcleo del juego 0,15 ms (máx. 0,29); la mezcla, en el núcleo 1, 0,72 ms (máx. 1,38) | en jefes, media 48/15/17/24 % · máx. 72/51/28/62 % | jefes 152 y 235 a **60 imágenes reales**; 5 salas a 48–52 | 444/222/222/166 | Vita 75: conversación, dos jefes y 12 salas pesadas; autoprueba de sonido igual que en el PC. Vita3K: 1601 imágenes iguales |
 
 ## Recortes (desactivables)
 Ninguno.

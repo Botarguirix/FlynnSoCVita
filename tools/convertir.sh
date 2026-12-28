@@ -20,7 +20,7 @@ echo "Juego: $J"; echo "Tarda alrededor de una hora la primera vez. Si se corta,
 if ! bash "$P/tools/montar.sh" "$J" "$P/build/montado"; then
   echo; echo "No se ha podido terminar. Lo que falte se instala desde Ubuntu:"
   echo "  sudo apt install gcc binutils python3 python3-pil git cmake curl"
-  echo "  VitaSDK y sus bibliotecas: https://vitasdk.org (despues, en la carpeta vdpm: ./vdpm vitaGL vitaShaRK mathneon SceShaccCgExt libvorbis libogg)"
+  echo "  VitaSDK y sus bibliotecas: https://vitasdk.org (despues, en la carpeta vdpm: ./vdpm vitaGL vitaShaRK libmathneon SceShaccCgExt libvorbis libogg)"
   exit 1
 fi
 rm -rf "$P/build/montado/app"
