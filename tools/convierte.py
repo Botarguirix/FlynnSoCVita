@@ -47,10 +47,11 @@ def texturas(d, sal, hacer):
     for i, p in enumerate(struct.unpack_from('<%dI' % u(d, o), d, o + 4)): open(sal + '/sombras/%d.frag' % i, 'wb').write(s(u(d, p + 12)))
     if not hacer: return
     from PIL import Image
-    Image.MAX_IMAGE_PIXELS = None; os.makedirs(sal + '/tex', exist_ok=True); bi = tempfile.mkdtemp() + '/dxt5'; subprocess.run(['gcc', '-O3', '-w', AQUI + '/dxt5.c', '-o', bi, '-lm'], check=True)
+    Image.MAX_IMAGE_PIXELS = None; os.makedirs(sal + '/tex', exist_ok=True); tm = tempfile.mkdtemp(); bi = tm + '/dxt5'; la = tm + '/lamina'
+    for x in (bi, la): subprocess.run(['gcc', '-O3', '-w', AQUI + '/' + os.path.basename(x) + '.c', '-o', x, '-lm'], check=True)
     def una(i):
         im = Image.open(io.BytesIO(png[i])).convert('RGBA'); q = subprocess.run([bi, str(im.width), str(im.height)], input=im.tobytes(), capture_output=True, check=True)
-        open(sal + '/tex/%d.dxt' % i, 'wb').write(q.stdout); return im.size, q.stderr.split()
+        l = subprocess.run([la, str(im.width), str(im.height)], input=q.stdout, capture_output=True, check=True).stdout; open(sal + '/tex/%d.laz' % i, 'wb').write(l); return im.size, q.stderr.split()
     with ThreadPoolExecutor(int(os.environ.get('P', 3))) as ex:
         R = list(ex.map(una, range(k)))
     print('texturas: %d paginas, %.0f MiB; bloques fieles %.1f%%' % (k, sum(a * b for (a, b), _ in R) / 2**20, 100 * sum(int(e[0]) for _, e in R) / sum(int(e[1]) for _, e in R)))
@@ -68,6 +69,7 @@ if __name__ == '__main__':
     J, sal = sys.argv[1:3]; os.makedirs(sal, exist_ok=True); lee = lambda n: open(os.path.join(J, n), 'rb').read()
     ejecutable(os.path.join(J, 'Flynn Son of Crimson.exe') if os.path.exists(os.path.join(J, 'Flynn Son of Crimson.exe')) else os.path.join(J, '..', 'juego.exe'), sal + '/datos.bin')
     texturas(lee('data.win'), sal, '--sin-texturas' not in sys.argv); musica(lee('audiogroup1.dat'), sal)
-    if not os.path.exists(sal + '/musica.dat'): shutil.copyfile(os.path.join(J, 'audiogroup1.dat'), sal + '/musica.dat')
+    mu = sal + '/musica.dat'  # una copia cortada a medias no vale
+    if not os.path.exists(mu) or os.path.getsize(mu) != os.path.getsize(os.path.join(J, 'audiogroup1.dat')): shutil.copyfile(os.path.join(J, 'audiogroup1.dat'), sal + '/musica.dat')
     for n in os.listdir(J):
         if n.endswith('.ini') or n in ('audiogroup2.dat', 'audiogroup3.dat'): shutil.copyfile(os.path.join(J, n), os.path.join(sal, n))

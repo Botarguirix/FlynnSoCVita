@@ -7,6 +7,8 @@ Es una medida corta: no sustituye a jugar la sala entera.
 
 **Resumen: 319 ✅ · 11 ⚠️ · 4 🟠 · 9 ⬜**, de 343.
 
+**Medidas posteriores (Vita 79, 27-12-2026, build n20, mismos relojes); la tabla no las recoge:** salas 36 y 155, resueltas (16,7 y 16,8 ms, 60 fps). Siguen lentas la 78 (19,4 ms, 52 fps), la 255 (20,0 ms, 50) y la 263 (21,6 ms, 46).
+
 | Nº | Sala | Estado | Carga (ms) | fps medios | Peor imagen (ms) | Notas |
 |---|---|---|---|---|---|---|
 | 0 | `rm_credits_end_start` | ⬜ | | | | |

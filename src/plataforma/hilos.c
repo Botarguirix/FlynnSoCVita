@@ -48,7 +48,7 @@ void hilos_cpu(char *o, int n, int escribir) { static uint64_t c[MAXH]; static S
 static void *entra(void *a) { int i = (int)(intptr_t)a; hilo_prepara(i); ESPERA(turno[i]); hilo_corre(i, h[i].func, h[i].param); h[i].fin = 1; cede(); return 0; }
 static int crea(int i) { sem_init(&turno[i], 0, 0); pthread_t t; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 1 << 20); pthread_attr_setdetachstate(&at, 1); return !pthread_create(&t, &at, entra, (void *)(intptr_t)i); }
 #endif
-static void cede(void) { int m = yo; for (;;) { for (int k = 1; k <= MAXH; k++) { int i = (m + k) % MAXH; if (!listo(i)) continue; if (i == m) return; hilo_guarda(m); yo = i; hilo_pon(i); pasa(m, i); return; }
+static uint32_t cambios; static void cede(void) { int m = yo; for (;;) { for (int k = 1; k <= MAXH; k++) { int i = (m + k) % MAXH; if (!listo(i)) continue; if (i == m) return; hilo_guarda(m); yo = i; cambios++; hilo_pon(i); pasa(m, i); return; }
         uint64_t mn = ~0ull; for (int i = 0; i < MAXH; i++) if (h[i].usado && !h[i].fin && !h[i].seccion && h[i].despierta < mn) mn = h[i].despierta; if (mn == ~0ull) { linea("BLOQUEO: todas las tareas esperan"); for (int i = 0; i < MAXH; i++) if (h[i].usado && !h[i].fin) linea(" tarea %d func %x espera %x", i, h[i].func, h[i].espera); fflush(0); exit(6); } g_reloj_ns = mn; } }
 #define W(name) static uint64_t w_##name(uint32_t *a)
 W(CreateThread) { int i = 1; while (i < MAXH && h[i].usado && !h[i].fin) i++; if (i == MAXH) return 0; memset(&h[i], 0, sizeof h[i]); h[i].usado = 1; h[i].func = a[2]; h[i].param = a[3]; if (g_verboso) linea("tarea %d func %x", i, a[3] ? M32(a[3] + 16) : 0); if (!crea(i)) return 0; if (a[5]) M32(a[5]) = 4 * (i + 1); return 0x600 + i; }
@@ -66,6 +66,8 @@ W(LeaveCriticalSection) { uint32_t *c = P(a[0]); if (c[2] && !--c[2]) c[3] = 0; 
 W(InitCS) { memset(P(a[0]), 0, 24); return 1; }
 W(GetCurrentThreadId) { return 4 * (yo + 1); }
 void hilo_cierra(uint32_t o) { if (o >= 0x400 && o < 0x500) ev[o - 0x400].usado = 0; }
+/* una tarea que espera a otro nucleo deja paso a las demas; 0 si nadie mas podia seguir */
+int hilo_suelta(void) { uint32_t c = cambios; h[yo].despierta = g_reloj_ns + 1; cede(); return cambios != c; }
 /* al presentar un frame se deja paso a las demas tareas */
 void hilo_frame(void) { h[yo].despierta = g_reloj_ns + 1; cede(); }
 void hilos_ini(void) {

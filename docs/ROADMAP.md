@@ -175,7 +175,7 @@ Repetir: `tools/vita_datos.sh` (subir datos), `tools/vita_juego.sh` (lanzar, cap
 | Recorrido completo en Vita3K | 🖥️ Vita3K: **334 de 334 de un tirón**, sin cierres y con las fotos revisadas; memoria estable (montones 102–117 MiB) |
 | Recorrido en la consola | ✅ Vita 76 (n5, 444/222/222/166): **334 de 334 sin cierres**. 318 ✅ · 8 ⚠️ · 8 🟠 · 9 ⬜ (con 9 sin medir de arranque). Lista en `docs/SALAS.md` |
 | Menú MODS (título y pausa): 15 letras, 6 colores, táctil, panel trasero, iconos, fps, zonas, trucos, logros | ✅ Vita 73: abre desde el título, cambia letra y color y vuelve (toques grabados, fotos del propio juego). El resto, 🖥️ PC y Vita3K |
-| Táctil: menús, marcador, L2/R2 en pantalla y panel trasero | 🖥️ PC con toques simulados. ⬜ con dedos |
+| Táctil: menús, marcador, LB/RB en pantalla y panel trasero | 🖥️ PC con toques simulados. ⬜ con dedos |
 | Logros de Steam (22, con imagen y aviso) en el menú del juego; se conservan al volver a abrir | 🖥️ PC; ✅ aviso visto en la Vita 73 |
 | Dibujo a 45 o 30 con lógica a 60, por sala | 🖥️ Vita3K: baja solo y vuelve a 60 al cambiar de sala. ✅ Vita 73: baja solo, pero en las salas pesadas no basta (ver abajo) |
 
@@ -275,10 +275,38 @@ Tiempo del juego por imagen, en ms (para ir a 60 hacen falta 16,6):
 | Sonido en el núcleo del juego | 0,81–0,87 ms | 0,15 ms |
 | Salas pesadas, velocidad de la lógica | 47–54 fps en 9 | 48–52 en 5 (36, 78, 155, 255, 263) y 54–57 en otras 5 (170, 171, 217, 225, 284) |
 
-1. Parones al cargar láminas: 1,3 s una vez en mitad de la pelea de la sala 152 (lámina de enemigos de 4096×4096) y en la conversación de la 139. [bandwidth-bound] Ya pasaba en la n14.
-2. Las 5 salas pesadas que quedan. [CPU-bound]
-3. La mezcla pasa a veces de 1 ms por imagen, ya fuera del núcleo del juego.
-4. A mano: táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
+### Parones, salas lentas y controles (n17 a n23, 27 y 28-12-2026)
+**Medido con la n20 en la Vita 79 (444/222/222/166) ✅** Las medidas de la 0.1.0 son de la Vita 75, mismos relojes.
+
+| | 0.1.0 | n20 |
+|---|---|---|
+| Peor parón, pelea de la sala 152 | 1303 ms | 100 ms |
+| Peor parón, pelea de la sala 235 | 175 ms | 54 ms |
+| Peor parón, conversación de la 139 (n17, Vita 75) | 1310 ms | 54 ms |
+| Sala 36, media por paso | 20,2 ms | **16,7** |
+| Sala 155 | 19,4 ms | **16,8** |
+| Sala 78 / 255 / 263 | 19,1 / 19,4 / 21,0 ms | 19,4 / 20,0 / 21,6: sin mejora [CPU-bound] |
+| Sala 40 y 146 | 16,7 ms | 16,7 |
+| Salas 170, 171, 217, 225 y 284 | 17,4–18,0 ms | 17,7–18,4 |
+
+- **Láminas (gráficos) comprimidas** (`tools/lamina.c`, `src/vita/laz.h`): 468 MB → 36 MB, ya en el orden interno de la gráfica. 21 láminas de 8 salas comparadas con las de antes: idénticas.
+- **Carga por adelantado**: al entrar en una sala se cargan las láminas que se sabe que usa (`src/vita/laminas.h`, sacado de recorrer las 333 salas).
+- La 36 y la 155 no eran lentas: era el parón de carga dentro de la media.
+- **Guardar en otro hilo** (`src/plataforma/guarda.h`): se escribe en un archivo aparte y se cambia al final, así un corte no estropea la partida. En el PC, 4000 operaciones al azar con cortes simulados, 0 pérdidas.
+- **Efectos de sonido nuevos**: se abren en el núcleo 1.
+- **Vigilante** (solo en pruebas): si el juego lleva 40 s parado (eran 12: saltaba en Vita3K con el PC cargado), apunta dónde y se cierra.
+- **Una Vita colgada (75) con la n18**, al guardar tras un jefe. Causa sin demostrar. Desde la n19 se guarda solo con llamadas del sistema y no se ha repetido (Vita 79 y Vita3K).
+- **Afinado con perfil (PGO), n21 ❌**: 0 % de mejora en la Vita (263: 21,8 ms; 255: 20,3) y 3 MB más de memoria. Descartado. La primera n21 se cerraba al arrancar en la Vita y no en Vita3K: el compilador supuso datos alineados. `tools/comprueba_vita.sh` lo vigila desde ahora en el convertidor.
+- **Controles (pedido por el usuario, n22)**: L = LT (lanzar magia), R = RT (poder carmesí); pantalla y panel trasero, izquierda = LB (cambiar magia) y derecha = RB (cambiar arma). Toques simulados en Vita3K ✅: cada toque cambia una vez. LT simulado lanza la magia en Vita3K ✅; RT, solo visto en la lista de controles del juego (el poder no estaba desbloqueado) ⚠️. **L y R físicos ⬜**: las pulsaciones simuladas del agente llegan solo a veces a la consola y no sirven para comprobarlo; hace falta pulsarlos a mano.
+
+- **Elegir mando (pedido por el usuario, n23)**: al empezar y en Opciones > Controles sale una PS Vita genérica dibujada para el port (`tools/mando.py`), como única opción y sin flechas. Pantalla del inicio vista en la Vita 73 ✅; la de Opciones, en Vita3K.
+- **Convertidor desde una carpeta vacía, versión final (n23)** ✅ (28-12-2026): los 102 archivos de datos y el programa, idénticos a los de trabajo; solo cambia el espaciado del texto de carga. Se cortó dos veces a medias y siguió bien. La compilación se tomó de una copia anterior con el mismo código (comprobado por huella), así que no se ha medido el tiempo total. Una música cortada a medias ya se detecta y se vuelve a copiar.
+
+Queda:
+1. Salas 78, 255 y 263 a 46–52 pasos por segundo [CPU-bound]: el trabajo está repartido, ninguna función pasa del 4 %. A 500 MHz se esperan ~58, ~56 y ~52 ⚠️ (cálculo, sin medir).
+2. Un tirón de 100 ms en la pelea de la 152.
+3. La mezcla pasa a veces de 1 ms por imagen (máx. 1,35), fuera del núcleo del juego.
+4. A mano: L y R, táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
 5. Dos VPK, de jugar y de pruebas (guía 29 de VitaComun4Claude), y conversión de datos en la propia Vita (guía 24).
 
 ## Consolas
@@ -300,6 +328,10 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 27-12-2026 | n15 (`955446c0…0c1b52`), no publicable | sin medir | sin medir | sin medir en consola | sin medir | sin medir | — | Solo Vita3K: 1601 imágenes iguales al original y autoprueba de sonido correcta |
 | 27-12-2026 | n16 (`af38657e…97124f`), no publicable | ≈331 MiB ⚠️ (quedan 33 libres de usuario) | ≤111 de 112 MiB ⚠️ | en jefes, núcleo del juego 0,15 ms (máx. 0,29); la mezcla, en el núcleo 1, 0,72 ms (máx. 1,38) | en jefes, media 48/15/17/24 % · máx. 72/51/28/62 % | jefes 152 y 235 a **60 imágenes reales**; 5 salas a 48–52 | 444/222/222/166 | Vita 75: conversación, dos jefes y 12 salas pesadas; autoprueba de sonido igual que en el PC. Vita3K: 1601 imágenes iguales |
 | 27-12-2026 | **0.1.0-alpha** (`d4be1662…49682b`), hecho por el convertidor público desde cero; no publicable | igual que n16 | igual | igual | igual | igual | 444/222/222/166 | Vita 75: las mismas pruebas que la n16. Vita3K: 1601 imágenes iguales. Cambian 9 de 342 piezas respecto a la n16: la copia de trabajo usaba un plan anterior al arreglo de `PROPIA_VIV` |
+| 27-12-2026 | n20 (`0dd7fa60…85d06`), no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤110 de 112 MiB ⚠️ | núcleo del juego 0,11–0,15 ms (máx. 0,27); mezcla en el núcleo 1, 0,51–0,71 ms (máx. 1,35) | jefes, media 52/16/17/24 % · máx. 75/51/20/67 %; salas pesadas, 87/16/23/26 % · máx. 100/31/43/62 % | jefes 152 y 235 a 60; 3 salas a 46–52 | 444/222/222/166 | Vita 79: dos jefes y 12 salas pesadas, sin cierres. Vita3K: 1601 imágenes iguales |
+| 27-12-2026 | n21, con PGO; descartada | 3 MiB más que la n20 | igual | igual | salas pesadas, 87/16/23/24 % | sin mejora | 444/222/222/166 | Vita 79: 12 salas pesadas. Vita3K: 1601 imágenes iguales |
+| 27-12-2026 | n22: n20 + controles nuevos, sin PGO; no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K**: 1601 imágenes iguales; toques comprobados |
+| 28-12-2026 | n23 (`12d71d1b…b2a0f5`): n22 + elegir mando; no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤109 de 112 MiB ⚠️ | en el jefe 152, núcleo del juego 0,15 ms (máx. 0,21); mezcla en el núcleo 1, 0,70 ms (máx. 1,13) | jefe 152, media 49/17/18/21 % · máx. 62/48/19/39 % | jefe 152 a 60 (16,71 ms; un tirón de 99,5) | 444/222/222/166 | Vita 73: elegir mando y jefe 152 hasta vencerlo. Vita3K: 1601 imágenes iguales y el mismo jefe |
 
 ## Recortes (desactivables)
 Ninguno.

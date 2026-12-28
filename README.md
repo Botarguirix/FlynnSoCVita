@@ -10,7 +10,7 @@
 
 Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
 
-**Versión 0.1.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 5 salas muy cargadas baja a 48–52 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+**Versión 0.2.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 3 salas muy cargadas baja a 46–52 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
 
 ### 🤖 Proyecto 100 % "vibecoded"
 
@@ -47,7 +47,7 @@ Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
 
 - PS Vita con HENkaku/HENlo, VitaShell y `libshacccg.suprx`.
 - Plugins [DMR](https://github.com/GrapheneCt/DMR) (más memoria) y [CapUnlocker](https://github.com/GrapheneCt/CapUnlocker) (cuarto núcleo).
-- Unos 800 MB libres.
+- Unos 350 MB libres.
 - Relojes: el juego pone 444/222. Subir a 500 MHz es decisión tuya: más margen, más calor y más desgaste.
 
 ### Instalación
@@ -57,6 +57,7 @@ Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
 2. Doble clic en **`CONVERTIR.bat`**. Busca el juego en Steam, comprueba la versión y deja en `build/montado/` el `flynn.vpk`, la carpeta `datos/` y un `LEEME.txt`. Requisitos en «Compilar».
 3. Copia lo que hay dentro de `datos/` a `ux0:data/flynn/` e instala el VPK con VitaShell.
 4. Abre el juego. Las partidas se guardan en `ux0:data/flynn/guardar/`.
+5. **Si vienes de la 0.1.0:** repite la conversión y copia los datos otra vez; antes, borra de la Vita la carpeta `ux0:data/flynn/tex/` (los gráficos ocupan ahora 36 MB en vez de 468). La carpeta `guardar/` no se toca.
 
 ### Controles
 
@@ -67,15 +68,15 @@ Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
 | □ | Atacar |
 | ○ | Rodar |
 | △ | Curarse |
-| L | Cambiar de magia |
-| R | Cambiar de arma |
-| **L2**: parte baja izquierda de la pantalla, o panel trasero izquierdo | Lanzar magia |
-| **R2**: parte baja derecha de la pantalla, o panel trasero derecho | Poder carmesí |
-| Parte baja central de la pantalla | L2 y R2 a la vez |
+| **L** (LT del mando) | Lanzar magia |
+| **R** (RT del mando) | Poder carmesí |
+| **LB**: mitad izquierda de la pantalla (parte baja), o panel trasero izquierdo | Cambiar de magia |
+| **RB**: mitad derecha de la pantalla (parte baja), o panel trasero derecho | Cambiar de arma |
 | Tocar el marcador, el icono de magia o el de arma | Curarse, cambiar magia, cambiar arma |
 | SELECT / START | Inventario / menú |
 
 - En los menús basta con **tocar la opción**.
+- Al elegir mando solo sale la PS Vita. El juego llama L2 y R2 a los botones L y R de la consola, y L1 y R1 a los táctiles.
 - Los botones se cambian en el propio juego: *Options > Controls > Controller*.
 - La imagen se rehace con `python tools/make_controls.py`.
 
@@ -130,7 +131,7 @@ Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
 
-**Version 0.1.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 5 very busy rooms drop to 48–52 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+**Version 0.2.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 3 very busy rooms drop to 46–52 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
 
 **100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 
@@ -138,9 +139,9 @@ Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's prog
 
 **Required version:** Steam App ID 737520, build 7784974 (1.1.0.0). Hashes in the Spanish table above.
 
-**Requirements:** HENkaku/HENlo, VitaShell, `libshacccg.suprx`, DMR, CapUnlocker, about 800 MB free. The game sets 444/222 MHz; raising it to 500 is up to you (more heat and wear).
+**Requirements:** HENkaku/HENlo, VitaShell, `libshacccg.suprx`, DMR, CapUnlocker, about 350 MB free. The game sets 444/222 MHz; raising it to 500 is up to you (more heat and wear).
 
-**Controls:** D-pad/left stick move · ✕ jump · □ attack · ○ roll · △ heal · L switch magic · R switch weapon · lower-left of the screen or left rear pad = L2 (cast magic) · lower-right or right rear pad = R2 (crimson power) · tap the HUD to heal or switch · tap menu entries · SELECT inventory · START menu.
+**Controls:** D-pad/left stick move · ✕ jump · □ attack · ○ roll · △ heal · L (LT) cast magic · R (RT) crimson power · lower-left of the screen or left rear pad = LB (switch magic) · lower-right or right rear pad = RB (switch weapon) · tap the HUD to heal or switch · tap menu entries · SELECT inventory · START menu.
 
 **Easy way:** download `FlynnSoCVita-…-convertidor.zip` from [Releases](https://github.com/Botarguirix/FlynnSoCVita/releases), unzip it and double-click `CONVERTIR.bat`. There is no VPK to download, because it would contain the translated game: everyone builds their own from their own copy.
 

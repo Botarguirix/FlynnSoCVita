@@ -8,6 +8,8 @@ p, n, e, s = sys.argv[1:]; A = p + '/recursos/sce_sys/'; T = (2026, 12, 25, 10, 
 sfo = os.path.join(os.path.dirname(e), 'sce_sys/param.sfo'); sfo = sfo if os.path.exists(sfo) else p + '/work/vita3k/fs/ux0/app/FLYN00001/sce_sys/param.sfo'
 L = [('sce_sys/param.sfo', sfo), ('eboot.bin', e)]
 L += [('sce_sys/' + f, A + f) for f in ('icon0.png', 'pic0.png', 'livearea/contents/bg.png', 'livearea/contents/startup.png', 'livearea/contents/template.xml')]
+if os.path.exists(os.path.join(os.path.dirname(e), 'carga.raw')): L.append(('carga.raw', os.path.join(os.path.dirname(e), 'carga.raw')))  # pantalla de carga (tools/arte.py)
+L += [(f, p + '/recursos/' + f) for f in ('mando.png', 'mando_inicio.png')]  # la Vita que sale al elegir mando (tools/mando.py)
 with zipfile.ZipFile(f'{s}/{n}.vpk', 'w') as z:
     for a, f in L: z.writestr(zipfile.ZipInfo(a, T), open(f, 'rb').read(), zipfile.ZIP_DEFLATED, 9)
 print(n, os.path.getsize(f'{s}/{n}.vpk'))

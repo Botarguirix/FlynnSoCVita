@@ -20,6 +20,7 @@ if [ -n "$SINESPERA" ]; then echo "$L" | grep -qE '^sinespera[[:space:]]' || a f
 else echo "$L" | grep -qE '^sinespera[[:space:]]' && a fs move --yes $V/sinespera $V/sinespera_off_$(date +%H%M%S) | tail -c 80; fi
 # TOUR="salas=9-342 quieto=20 mono=90": recorrido por las salas; ORDENES="150:sala 13;...": ordenes de prueba
 for p in "tour.txt:$TOUR" "ordenes.txt:$ORDENES"; do f=${p%%:*}; c=${p#*:}; [ -n "$c" ] || { echo "$L" | grep -qE "^$f[[:space:]]" && a fs trash --yes $V/$f | tail -c 80; continue; }
+  [ $f = tour.txt ] && c="$c vez=$(date +%s)" # el agente no vuelve a subir un archivo identico a otro anterior, aunque ya se borrara
   printf '%s' "$c" > "$O/$f"; a fs upload --yes --overwrite "$O/$f" $V/$f | grep -q '"complete":true' || { echo "no sube $f"; exit 1; }; done
 a screen on | tail -c 100; echo
 a app launch FLYN00001 | tail -c 200; echo; t0=$(date +%s); n=0

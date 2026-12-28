@@ -1,6 +1,6 @@
-# Punto de control (27-12-2026)
+# Punto de control (28-12-2026)
 
-- **Versión:** 0.1.0-alpha; en la consola, la build n16. Cifras y siguiente paso: «Lo siguiente» en [ROADMAP.md](ROADMAP.md).
+- **Versión:** 0.2.0-alpha (n23); la publicación se anota en ROADMAP. Cifras y siguiente paso: «Lo siguiente» en [ROADMAP.md](ROADMAP.md).
 - **Publicar:** se sube la versión en `tools/enlaza_vita.sh` (`APP_VER`) y las notas en [PUBLICAR.md](PUBLICAR.md); se guarda en git; `python tools/haz_publico.py VERSION`; se prueba el zip desde una carpeta vacía; etiqueta y release. **Nunca se adjunta el VPK.**
 - **Probar:** Vita3K con `tools/vita3k.ps1`; consola con `tools/vita_juego.sh`, tras reservarla. Archivos de prueba en `ux0:data/flynn/`: `tour.txt`, `pulsa.txt`, `tope.txt`, `pruebamezcla`, `sincortos`, `sinmods`. Se borran al terminar.
 - **Sin hacer:** partida entera a mano, táctil con el dedo, VPK de pruebas separado, conversión de datos en la propia Vita.

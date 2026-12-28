@@ -1,28 +1,23 @@
-"""Icono y portada propios (dibujo original: una gema carmesi sobre montanias). Nada sale del juego. Uso: arte.py CARPETA_FUENTES"""
-import sys, os, random
+"""Icono, LiveArea y pantalla de carga a partir de recursos/arte (imagenes elegidas por el usuario).
+Uso: arte.py                          -> recursos/sce_sys (PNG de 8 bits con paleta de 256, lo que pide la consola)
+     arte.py carga VERSION SALIDA     -> pantalla de carga 960x544 en RGBA sin comprimir, con la version del juego escrita"""
+import os, sys
 from PIL import Image, ImageDraw, ImageFont
-F = sys.argv[1]; AQ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'recursos', 'sce_sys'); TIT = F + '/Pixelify Sans.ttf'
-def cielo(w, h):
-    im = Image.new('RGB', (w, h)); d = ImageDraw.Draw(im); C = [(28, 16, 48), (52, 22, 66), (92, 28, 78), (150, 38, 78), (214, 70, 80)]
-    for i, c in enumerate(C): d.rectangle([0, h * i // 6, w, h], fill=c)
-    random.seed(7)
-    for _ in range(w * h // 400): x, y = random.randrange(w), random.randrange(h // 2); d.point((x, y), fill=(240, 200, 220))
-    for base, col, paso in ((.62, (70, 28, 74), 34), (.76, (42, 18, 54), 22), (.9, (20, 10, 32), 12)):
-        x, y, p = 0, h * base, [(0, h)]
-        while x <= w + paso: p.append((x, y + random.uniform(-.13, .1) * h)); x += paso * w / 240
-        d.polygon(p + [(w, h)], fill=col)
-    return im
-def gema(d, x, y, r):
-    P = lambda a: [(x + u * r, y + v * r) for u, v in a]
-    d.polygon(P([(0, -1.35), (.8, -.35), (0, 1.35), (-.8, -.35)]), fill=(20, 6, 20)); r *= .88
-    d.polygon(P([(0, -1.35), (.8, -.35), (0, -.1), (-.8, -.35)]), fill=(255, 120, 130)); d.polygon(P([(0, -1.35), (0, -.1), (-.8, -.35)]), fill=(255, 190, 190))
-    d.polygon(P([(-.8, -.35), (0, -.1), (0, 1.35)]), fill=(226, 26, 52)); d.polygon(P([(.8, -.35), (0, -.1), (0, 1.35)]), fill=(140, 10, 44))
-def texto(d, x, y, t, tam, col=(255, 255, 255)):
-    f = ImageFont.truetype(TIT, tam); b = max(1, tam // 14); d.text((x, y), t, font=f, fill=col, anchor='mm', stroke_width=b, stroke_fill=(24, 8, 28))
-def guarda(im, n, col=255): im.convert('RGB').quantize(col, dither=0).save(os.path.join(AQ, n), optimize=True)
-def hace(w, h, e, n, dib): im = cielo(w // e, h // e).resize((w, h), 0); d = ImageDraw.Draw(im); dib(d); guarda(im, n)
-hace(128, 128, 2, 'icon0.png', lambda d: (gema(d, 64, 48, 32), texto(d, 64, 108, 'FLYNN', 30)))
-hace(960, 544, 4, 'pic0.png', lambda d: (gema(d, 480, 200, 96), texto(d, 480, 390, 'FLYNN: Son of Crimson', 72), texto(d, 480, 450, 'PS Vita port', 32, (255, 170, 170))))
-hace(840, 500, 4, 'livearea/contents/bg.png', lambda d: (gema(d, 420, 130, 70), texto(d, 420, 268, 'FLYNN', 84), texto(d, 420, 326, 'Son of Crimson', 38, (255, 170, 170))))
-hace(280, 158, 2, 'livearea/contents/startup.png', lambda d: (gema(d, 50, 74, 30), texto(d, 172, 78, 'Jugar', 52)))
-open(os.path.join(AQ, 'livearea/contents/template.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<livearea style="a1" format-ver="01.00" content-rev="1">\n  <livearea-background><image>bg.png</image></livearea-background>\n  <gate><startup-image>startup.png</startup-image></gate>\n</livearea>\n')
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'recursos'); A = lambda n: Image.open('%s/arte/%s.png' % (R, n)).convert('RGBA'); Z = Image.LANCZOS
+def guarda(im, n):
+    q = im.convert('RGB').quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG); p = q.getpalette()[:768]; q.putpalette(p + [0] * (768 - len(p)))
+    f = '%s/sce_sys/%s.png' % (R, n); q.save(f, optimize=True); i = Image.open(f); assert i.mode == 'P' and len(i.getpalette()) == 768 and 'transparency' not in i.info; print(n, i.size, os.path.getsize(f))
+def tapa(im, w, h, cx=.5, cy=.5):
+    e = max(w / im.width, h / im.height); im = im.resize((round(im.width * e), round(im.height * e)), Z); x = round((im.width - w) * cx); y = round((im.height - h) * cy); return im.crop((x, y, x + w, y + h))
+def carga(version, sal):
+    im = A('carga').resize((960, 544), Z); d = ImageDraw.Draw(im); f = lambda t: ImageFont.truetype(R + '/letras/Pixelify Sans.ttf', t)
+    for x, y, t, n in ((28, 478, 'Cargando… / Loading…', 26), (28, 512, version, 18)): d.text((x, y), t, font=f(n), fill=(255, 255, 255, 255), stroke_width=2, stroke_fill=(20, 16, 44, 255))
+    im.putalpha(255); open(sal, 'wb').write(im.tobytes())
+def main():
+    if sys.argv[1:2] == ['carga']: return carga(sys.argv[2], sys.argv[3])
+    ic = Image.new('RGBA', (128, 128), (40, 28, 92, 255)); ic.alpha_composite(A('icono').resize((128, 128), Z)); guarda(ic, 'icon0'); guarda(tapa(A('portada'), 960, 544), 'pic0')
+    # fondo 840x500: la puerta tapa el centro (280-560, 139-297) y los botones de la consola la franja de arriba; el logo va abajo a la izquierda y Flynn queda a la derecha
+    b = tapa(A('fondo'), 840, 500, 1); l = A('logo'); l = l.resize((330, round(l.height * 330 / l.width)), Z); b.alpha_composite(l, (16, 335)); guarda(b, 'livearea/contents/bg')
+    # puerta 280x158: el boton "Iniciar" tapa de 121 a 153, asi que lo importante va arriba
+    p = A('portada').crop((290, 90, 724, 335)).resize((280, 158), Z); guarda(p, 'livearea/contents/startup')
+main()

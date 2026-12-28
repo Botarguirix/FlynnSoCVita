@@ -4,7 +4,7 @@
 #include <stdarg.h>
 #include <sys/stat.h>
 #include <unistd.h>
-sysent g_sys[SYSMAX]; int g_nsys, g_verboso; uint64_t g_reloj_ns = 1000000000ull; char g_dir_juego[256], g_dir_guardar[256];
+sysent g_sys[SYSMAX]; int g_nsys, g_verboso; uint64_t g_reloj_ns = 1000000000ull; char g_dir_juego[256], g_dir_guardar[256]; const char *g_dir_app = "recursos"; /* lo que va dentro del VPK */
 #ifdef __vita__
 int reg_v(const char *f, va_list v); void linea(const char *f, ...) { va_list v; va_start(v, f); reg_v(f, v); reg_v("\n", v); va_end(v); if (g_verboso) vuelca(); }
 #else
@@ -115,27 +115,34 @@ uint32_t g_es_n, g_es_us;
 #endif
 /* ---- archivos: C:\juego -> carpeta del juego (solo lectura); C:\guardar -> partidas */
 static char *ruta(const char *s) { static char b[4][800]; static int i; i = (i + 1) & 3; char t[600]; int k = 0; if (!strncmp(s, "\\\\?\\", 4)) s += 4; for (; *s && k < 590; s++) { char c = *s == '\\' ? '/' : *s; if (c == '/' && k && t[k - 1] == '/') continue; t[k++] = c; } t[k] = 0;
+    { const char *m = strstr(t, "port_mando"); if (m) { snprintf(b[i], 800, "%s/%s", g_dir_app, m + 5); return b[i]; } }
     if (!strncasecmp(t, "C:/juego", 8)) snprintf(b[i], 800, "%s%s", g_dir_juego, t + 8); else if (!strncasecmp(t, "C:/guardar", 10)) snprintf(b[i], 800, "%s%s", g_dir_guardar, t + 10); else if (t[1] == ':' || t[0] == '/') snprintf(b[i], 800, "/no/existe%s", t + 2); else snprintf(b[i], 800, "%s/%s", g_dir_juego, t); return b[i]; }
 static FILE *fh[64]; static char fn[64][200]; static uint8_t *cache_[64];
 #define FHB 0x300
+#include "guarda.h"
+static gfile *gh[64]; static uint32_t gp[64]; static int gw[64]; /* abiertos en memoria: cual, por donde va y si escribe */
+#define GI (a[0] - FHB)
+#define G_ (GI < 64 ? gh[GI] : 0)
 static FILE *H(uint32_t h) { return h >= FHB && h < FHB + 64 ? fh[h - FHB] : 0; }
 W(7, CreateFileW) { char *r = ruta(str8(a[0])); int esc = a[1] & 0x40000000, disp = a[4]; if (esc && strncmp(r, g_dir_guardar, strlen(g_dir_guardar))) { linea("ESCRITURA fuera de guardar, negada: %s", r); ult_error = 5; return ~0u; }
+    if (es_guardado(r)) { struct stat s; if (!stat(r, &s) && S_ISDIR(s.st_mode)) { ult_error = 5; return ~0u; } gfile *g; ES(g = g_trae(r, 0)); int hay = !!g; if (!hay && (disp == 3 || disp == 5)) { ult_error = 2; return ~0u; } if (hay && disp == 1) { ult_error = 80; return ~0u; } if (!g) ES(g = g_trae(r, 1));
+        for (int i = 0; g && i < 64; i++) if (!fh[i] && !gh[i]) { gh[i] = g; gp[i] = 0; gw[i] = !!esc; g->abiertos++; if (esc) { g->escribe++; if (!hay || disp == 2 || disp == 5) g->n = 0, g->sucio = 1; } if (g_verboso) linea("abre %s%s", r, esc ? " (escribir)" : ""); ult_error = hay && (disp == 2 || disp == 4) ? 183 : 0; return FHB + i; } linea("SIN SITIO para la partida %s", r); ult_error = 8; return ~0u; }
     struct stat st; int hay; ES(hay = !stat(r, &st) && S_ISREG(st.st_mode)); if (!hay && (disp == 3 || disp == 5)) { if (g_verboso) linea("no existe %s", r); ult_error = 2; return ~0u; } if (hay && disp == 1) { ult_error = 80; return ~0u; }
-    FILE *f; ES(f = fopen(r, !esc ? "rb" : disp == 2 || disp == 5 || disp == 1 || !hay ? "w+b" : "r+b")); if (!f) { linea("NO SE PUEDE ABRIR %s", r); ult_error = 3; return ~0u; } setvbuf(f, 0, _IOFBF, 32768); for (int i = 0; i < 64; i++) if (!fh[i]) { fh[i] = f; snprintf(fn[i], 200, "%s", r); if (g_verboso) linea("abre %s%s", r, esc ? " (escribir)" : ""); ult_error = hay && (disp == 2 || disp == 4) ? 183 : 0; return FHB + i; } fclose(f); return ~0u; }
-W(5, ReadFile) { FILE *f = H(a[0]); if (!f) { if (a[3]) M32(a[3]) = 0; return ERR(6); } if (g_vigila) g_vigila(1, 0, 0); if (g_verboso && a[2] > 100000) linea("lee %u en %x", a[2], a[1]); uint32_t n; ES(n = fread(P(a[1]), 1, a[2], f)); if (g_vigila) g_vigila(2, 0, 0); if (a[3]) M32(a[3]) = n; return 1; }
-W(5, WriteFile) { if (a[0] >= 0x10 && a[0] <= 0x12) { escribe(P(a[1]), a[2]); if (a[3]) M32(a[3]) = a[2]; return 1; } FILE *f = H(a[0]); if (!f) return ERR(6); uint32_t n; ES(n = fwrite(P(a[1]), 1, a[2], f)); if (a[3]) M32(a[3]) = n; return 1; }
-W(5, SetFilePointerEx) { FILE *f = H(a[0]); if (!f) return ERR(6); fseeko(f, (off_t)(int64_t)((uint64_t)a[2] << 32 | a[1]), a[4]); if (a[3]) M64(a[3]) = ftello(f); return 1; }
-W(2, GetFileSizeEx) { FILE *f = H(a[0]); if (!f) return ERR(6); long p = ftell(f); fseek(f, 0, 2); M64(a[1]) = ftell(f); fseek(f, p, 0); return 1; }
-W(1, CloseHandle) { FILE *f = H(a[0]); if (f) { ES(fclose(f)); fh[a[0] - FHB] = 0; } else hilo_cierra(a[0]); return 1; }
-W(1, GetFileType) { return a[0] >= 0x10 && a[0] <= 0x12 ? 2 : H(a[0]) ? 1 : 0; }
+    FILE *f; ES(f = fopen(r, !esc ? "rb" : disp == 2 || disp == 5 || disp == 1 || !hay ? "w+b" : "r+b")); if (!f) { linea("NO SE PUEDE ABRIR %s", r); ult_error = 3; return ~0u; } setvbuf(f, 0, _IOFBF, 32768); for (int i = 0; i < 64; i++) if (!fh[i] && !gh[i]) { fh[i] = f; snprintf(fn[i], 200, "%s", r); if (g_verboso) linea("abre %s%s", r, esc ? " (escribir)" : ""); ult_error = hay && (disp == 2 || disp == 4) ? 183 : 0; return FHB + i; } fclose(f); return ~0u; }
+W(5, ReadFile) { gfile *g = G_; if (g) { uint32_t p = gp[GI], n = p < g->n ? g->n - p : 0; if (n > a[2]) n = a[2]; memcpy(P(a[1]), g->d + p, n); gp[GI] += n; if (a[3]) M32(a[3]) = n; return 1; } FILE *f = H(a[0]); if (!f) { if (a[3]) M32(a[3]) = 0; return ERR(6); } if (g_vigila) g_vigila(1, 0, 0); if (g_verboso && a[2] > 100000) linea("lee %u en %x", a[2], a[1]); uint32_t n; ES(n = fread(P(a[1]), 1, a[2], f)); if (g_vigila) g_vigila(2, 0, 0); if (a[3]) M32(a[3]) = n; return 1; }
+W(5, WriteFile) { if (a[0] >= 0x10 && a[0] <= 0x12) { escribe(P(a[1]), a[2]); if (a[3]) M32(a[3]) = a[2]; return 1; } gfile *g = G_; if (g) { uint32_t p = gp[GI], e = p + a[2]; if (!gw[GI]) return ERR(5); if (e < p || !g_cabe(g, e)) return ERR(112); G_COGE(); if (p > g->n) memset(g->d + g->n, 0, p - g->n); memcpy(g->d + p, P(a[1]), a[2]); if (e > g->n) g->n = e; g->sucio = 1; G_DEJA(); gp[GI] = e; if (a[3]) M32(a[3]) = a[2]; return 1; } FILE *f = H(a[0]); if (!f) return ERR(6); uint32_t n; ES(n = fwrite(P(a[1]), 1, a[2], f)); if (a[3]) M32(a[3]) = n; return 1; }
+W(5, SetFilePointerEx) { gfile *g = G_; if (g) { int64_t p = (int64_t)((uint64_t)a[2] << 32 | a[1]) + (a[4] == 1 ? gp[GI] : a[4] == 2 ? g->n : 0); if (p < 0 || p > GMAX) return ERR(131); gp[GI] = p; if (a[3]) M64(a[3]) = p; return 1; } FILE *f = H(a[0]); if (!f) return ERR(6); fseeko(f, (off_t)(int64_t)((uint64_t)a[2] << 32 | a[1]), a[4]); if (a[3]) M64(a[3]) = ftello(f); return 1; }
+W(2, GetFileSizeEx) { if (G_) { M64(a[1]) = G_->n; return 1; } FILE *f = H(a[0]); if (!f) return ERR(6); long p = ftell(f); fseek(f, 0, 2); M64(a[1]) = ftell(f); fseek(f, p, 0); return 1; }
+W(1, CloseHandle) { gfile *g = G_; if (g) { gh[GI] = 0; g->abiertos--; if (gw[GI]) { g->escribe--; if (g->sucio) g_avisa(); } return 1; } FILE *f = H(a[0]); if (f) { ES(fclose(f)); fh[a[0] - FHB] = 0; } else hilo_cierra(a[0]); return 1; }
+W(1, GetFileType) { return a[0] >= 0x10 && a[0] <= 0x12 ? 2 : H(a[0]) || G_ ? 1 : 0; }
 W(1, GetStdHandle) { return a[0] == (uint32_t)-10 ? 0x10 : a[0] == (uint32_t)-11 ? 0x11 : 0x12; }
 W(1, FlushFileBuffers) { FILE *f = H(a[0]); if (f) fflush(f); return 1; }
-W(1, SetEndOfFile) { FILE *f = H(a[0]); if (f) { fflush(f); ftruncate(fileno(f), ftell(f)); } return 1; }
-W(1, GetFileAttributesW) { struct stat st; int e_; ES(e_ = stat(ruta(str8(a[0])), &st)); if (e_) { ult_error = 2; return ~0u; } return S_ISDIR(st.st_mode) ? 0x10 : 0x80; }
-W(3, GetFileAttributesExW) { struct stat st; int e_; ES(e_ = stat(ruta(str8(a[0])), &st)); if (e_) return ERR(2); memset(P(a[2]), 0, 36); M32(a[2]) = S_ISDIR(st.st_mode) ? 0x10 : 0x80; M32(a[2] + 32) = st.st_size; return 1; }
-W(2, GetFileInformationByHandle) { FILE *f = H(a[0]); if (!f) return ERR(6); struct stat st; fstat(fileno(f), &st); memset(P(a[1]), 0, 52); M32(a[1]) = 0x80; M32(a[1] + 36) = st.st_size; M32(a[1] + 40) = 1; return 1; }
+W(1, SetEndOfFile) { gfile *g = G_; if (g) { if (!g_cabe(g, gp[GI])) return ERR(112); G_COGE(); if (gp[GI] > g->n) memset(g->d + g->n, 0, gp[GI] - g->n); g->n = gp[GI]; g->sucio = 1; G_DEJA(); return 1; } FILE *f = H(a[0]); if (f) { fflush(f); ftruncate(fileno(f), ftell(f)); } return 1; }
+W(1, GetFileAttributesW) { char *q = ruta(str8(a[0])); if (es_guardado(q)) { if (g_busca(q)) return 0x80; g_recupera(q); } struct stat st; int e_; ES(e_ = stat(ruta(str8(a[0])), &st)); if (e_) { ult_error = 2; return ~0u; } return S_ISDIR(st.st_mode) ? 0x10 : 0x80; }
+W(3, GetFileAttributesExW) { char *q = ruta(str8(a[0])); if (es_guardado(q)) { gfile *g = g_busca(q); if (g) { memset(P(a[2]), 0, 36); M32(a[2]) = 0x80; M32(a[2] + 32) = g->n; return 1; } g_recupera(q); } struct stat st; int e_; ES(e_ = stat(ruta(str8(a[0])), &st)); if (e_) return ERR(2); memset(P(a[2]), 0, 36); M32(a[2]) = S_ISDIR(st.st_mode) ? 0x10 : 0x80; M32(a[2] + 32) = st.st_size; return 1; }
+W(2, GetFileInformationByHandle) { if (G_) { memset(P(a[1]), 0, 52); M32(a[1]) = 0x80; M32(a[1] + 36) = G_->n; M32(a[1] + 40) = 1; return 1; } FILE *f = H(a[0]); if (!f) return ERR(6); struct stat st; fstat(fileno(f), &st); memset(P(a[1]), 0, 52); M32(a[1]) = 0x80; M32(a[1] + 36) = st.st_size; M32(a[1] + 40) = 1; return 1; }
 W(2, CreateDirectoryW) { char *r = ruta(str8(a[0])); if (strncmp(r, g_dir_guardar, strlen(g_dir_guardar))) return ERR(5); int e = mkdir(r, 0777); if (g_verboso) linea("carpeta %s -> %d", r, e); return e ? ERR(183) : 1; }
-W(1, DeleteFileW) { char *r = ruta(str8(a[0])); if (strncmp(r, g_dir_guardar, strlen(g_dir_guardar))) return ERR(5); return remove(r) ? ERR(2) : 1; }
+W(1, DeleteFileW) { char *r = ruta(str8(a[0])); if (strncmp(r, g_dir_guardar, strlen(g_dir_guardar))) return ERR(5); return g_borra(r) ? 1 : ERR(2); }
 W(2, FindFirstFileW) { ult_error = 2; return ~0u; }
 W(6, FindFirstFileExW) { ult_error = 2; return ~0u; }
 W(1, GetDriveTypeW) { return 3; }
