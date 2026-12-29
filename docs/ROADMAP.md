@@ -324,6 +324,9 @@ Vita 73, 444/222/222/166, programa del mismo tamaño que la n23, unos 10 s por s
 - Programa `build/flynn_n24.vpk`, instalado en la Vita 75 (444/222/222/166), 1491 imágenes de créditos sin cierres: antes unos 3–4 fps; ahora 60 casi todo (100 por encima de 17,6 ms), media 18,2 ms contando parones de 0,2–0,7 s al cargar imágenes, y un tramo corto al principio a unos 50 fps. Visto en el registro, no en pantalla.
 - **Publicado en la 0.2.2-alpha** (`caf3491`, zip `1a92b5fa…03274`, autorizado por el usuario). Convertido desde una carpeta vacía: 102 datos idénticos; en Vita3K, 1601 imágenes iguales. Sin atajos nativos, el juego trabaja en los créditos ~15 ms en Vita3K (7 con ellos) ⚠️: en consola probablemente no llegue a 60; sin medir.
 
+### v1.00 publicada (29-12-2026)
+Release normal (no preliminar), solo el convertidor, por decisión del usuario; código `68b6437`, zip `f7ed3105…f8692`. Del paquete de la 0.2.2-alpha (el probado desde cero) solo cambian el número de versión y los documentos; no se repitió la conversión. Sigue pendiente: partida entera a mano, L, R y táctil en consola, y medir sin atajos.
+
 ## Reglas 35 y 36 de VitaComun4Claude (herramienta y release, 28-12-2026)
 
 Comparado con la 0.2.0-alpha publicada.

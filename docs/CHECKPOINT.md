@@ -1,6 +1,6 @@
 # Punto de control (29-12-2026)
 
-- **Versión:** publicada la 0.2.2-alpha (solo el convertidor, sin atajos nativos; créditos arreglados). Las etiquetas 0.1.0 y 0.2.0 y el historial aún llevan `nativas.c` (ahora en `local/`). Cifras en [ROADMAP.md](ROADMAP.md).
+- **Versión:** publicada la **v1.00** (release normal, solo el convertidor, sin atajos nativos). Las etiquetas 0.1.0 y 0.2.0 y el historial aún llevan `nativas.c` (ahora en `local/`). Cifras en [ROADMAP.md](ROADMAP.md).
 - **Dónde quedó:** créditos (sala 14) arreglados: `creditos_ini` en `src/plataforma/mods.c`. Programa `build/flynn_n24.vpk`, instalado en la Vita 75.
 - **Probado:** PC (41 imágenes idénticas), Vita3K (1601 iguales a la n23) y Vita 75 por el registro: de 3–4 fps a 60 casi todo, con parones de 0,2–0,7 s al cargar imágenes. Falta mirarlos en pantalla. La Vita 73 sigue con la versión anterior.
 - **Siguiente paso:** opcional, medir los créditos sin atajos en consola y precargar sus imágenes para quitar los parones; salas lentas 263, 255 y 78.
