@@ -10,7 +10,7 @@
 
 Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
 
-**Versión 0.2.0-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 3 salas muy cargadas baja a 46–52 fps y va algo más lento. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+**Versión 0.2.1-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 3 salas muy cargadas baja a 46–52 fps y va algo más lento. Esas cifras son de una versión con atajos nativos que **no están en el repositorio**: la que genera el convertidor va sin ellos, las salas cargadas irán algo más lentas y no se ha medido en la consola. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
 
 ### 🤖 Proyecto 100 % "vibecoded"
 
@@ -54,7 +54,7 @@ Get-FileHash "Flynn Son of Crimson.exe" -Algorithm SHA256
 
 1. Descarga `FlynnSoCVita-…-convertidor.zip` de [Releases](https://github.com/Botarguirix/FlynnSoCVita/releases) y descomprímelo.
    No hay VPK para descargar: llevaría el juego traducido, así que lo genera cada uno con su copia.
-2. Doble clic en **`CONVERTIR.bat`**. Busca el juego en Steam, comprueba la versión y deja en `build/montado/` el `flynn.vpk`, la carpeta `datos/` y un `LEEME.txt`. Requisitos en «Compilar».
+2. Doble clic en **`CONVERTIR.bat`**. Busca el juego en Steam, comprueba la versión y deja en `build/personal/` el `flynn.vpk`, la carpeta `datos/` y un `LEEME.txt`. Requisitos en «Compilar».
 3. Copia lo que hay dentro de `datos/` a `ux0:data/flynn/` e instala el VPK con VitaShell.
 4. Abre el juego. Las partidas se guardan en `ux0:data/flynn/guardar/`.
 5. **Si vienes de la 0.1.0:** repite la conversión y copia los datos otra vez; antes, borra de la Vita la carpeta `ux0:data/flynn/tex/` (los gráficos ocupan ahora 36 MB en vez de 468). La carpeta `guardar/` no se toca.
@@ -112,9 +112,11 @@ A mano, una sola orden hace todo, desde tu copia de Steam hasta el VPK y los dat
 tools/montar.sh "/mnt/c/Program Files (x86)/Steam/steamapps/common/Flynn Son of Crimson"
 ```
 
-- Tarda alrededor de una hora y deja en `build/montado/` el archivo `flynn.vpk` y la carpeta `datos/`, que se copia a `ux0:data/flynn/`.
+- Tarda alrededor de una hora y deja en `build/personal/` el archivo `flynn.vpk` y la carpeta `datos/`, que se copia a `ux0:data/flynn/`.
 - Primero comprueba que está todo y que tu copia es la build 7784974. Si se corta, se repite: solo rehace lo que falta.
 - `LETRAS=recursos/letras` añade los tipos de letra del menú MODS (`CONVERTIR.bat` lo hace solo). `VGL=carpeta` indica dónde están las bibliotecas si no están en VitaSDK.
+- Imágenes propias en la pantalla de inicio de la Vita (opcional): crea la carpeta `imagenes_propias/` con `icon0.png` (128×128), `pic0.png` (960×544), `bg.png` (840×500) o `startup.png` (280×158), las que quieras, y repite la orden. De otro tamaño se recortan por el centro.
+- `LEEME.txt` dice qué lleva el VPK.
 - El resultado lleva el juego traducido: es **solo para ti**. No lo compartas.
 
 Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -131,7 +133,7 @@ Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
 
-**Version 0.2.0-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 3 very busy rooms drop to 46–52 fps and the game slows down there. A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+**Version 0.2.1-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 3 very busy rooms drop to 46–52 fps and the game slows down there. Those figures come from a build with native shortcuts that are **not in this repository**: the converter builds without them, so busy rooms will be somewhat slower (not measured on a console). A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
 
 **100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 
@@ -145,6 +147,6 @@ Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's prog
 
 **Easy way:** download `FlynnSoCVita-…-convertidor.zip` from [Releases](https://github.com/Botarguirix/FlynnSoCVita/releases), unzip it and double-click `CONVERTIR.bat`. There is no VPK to download, because it would contain the translated game: everyone builds their own from their own copy.
 
-**Build by hand:** in WSL, with VitaSDK (vitaGL, vitaShaRK, mathneon, libvorbis, libogg), gcc and Python 3 with Pillow, run `tools/montar.sh "GAME FOLDER"`. It takes about an hour and leaves `flynn.vpk` and `datos/` (copy it to `ux0:data/flynn/`) in `build/montado/`.
+**Build by hand:** in WSL, with VitaSDK (vitaGL, vitaShaRK, mathneon, libvorbis, libogg), gcc and Python 3 with Pillow, run `tools/montar.sh "GAME FOLDER"`. It takes about an hour and leaves `flynn.vpk` and `datos/` (copy it to `ux0:data/flynn/`) in `build/personal/`, with a `LEEME.txt` that lists what the VPK contains. Optional custom LiveArea images go in `imagenes_propias/` (`icon0.png` 128×128, `pic0.png` 960×544, `bg.png` 840×500, `startup.png` 280×158).
 
 **MODS menu** (title and pause): font, text colour, touch screen, rear touchpad, button icons, frame rate (Auto/60/45/30, game logic always at 60), go to a zone, cheats, and the 22 Steam achievements stored locally.

@@ -311,12 +311,14 @@ Queda:
 
 ## Reglas 35 y 36 de VitaComun4Claude (herramienta y release, 28-12-2026)
 
-Comparado con la 0.2.0-alpha publicada. **Sin cambios hechos todavía.**
+Comparado con la 0.2.0-alpha publicada.
 
 - ✅ La herramienta (convertidor) va adjunta a la release, comprueba el juego por SHA-256 y convierte en el PC de cada uno.
 - ✅ No hay VPK público porque llevaría el juego traducido; lo dicen el README y las notas.
-- ⬜ Admitir imágenes propias para la LiveArea (hoy solo se puede cambiando los archivos de `recursos/`).
-- ⬜ Dejar el VPK personal en `build/personal/` (hoy `build/montado/`) y que diga qué lleva.
+- 🖥️ Admite imágenes propias para la LiveArea (carpeta `imagenes_propias/`, ignorada por git).
+- 🖥️ El VPK personal queda en `build/personal/` y `LEEME.txt` dice qué lleva. Lo ya convertido en `build/montado/` se aprovecha.
+- 🖥️ Probado el 28-12-2026 con el convertidor entero en una copia con los datos ya convertidos y dos imágenes propias: frente a la n23 solo cambian esas dos y la pantalla de carga (el espaciado del texto, ya conocido). No se ha instalado en Vita ni en Vita3K. **Sin publicar:** la release 0.2.0-alpha sigue dejando `build/montado/`.
+- 🖥️ **Atajos nativos fuera del repositorio** (decisión del usuario, 28-12-2026): `nativas.c` está ahora en `local/` (ignorada por git). La herramienta lo usa si existe y, si no, compila sin él y lo avisa. Conversión desde cero sin él: 102 datos idénticos; en Vita3K, 1601 imágenes iguales a las de la n23. Sin medir la velocidad sin atajos en consola. **Sin publicar:** las releases 0.1.0 y 0.2.0 y el historial de git todavía lo llevan.
 - ⚠️ `src/vita/laminas.h` está publicado: es una lista de números (qué láminas usa cada sala) sacada de recorrer el juego. La regla 35 no deja subir tablas sacadas de sus gráficos. **El usuario decidió dejarla (28-12-2026):** excepción solo para esta tabla.
 
 ## Consolas

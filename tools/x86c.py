@@ -111,10 +111,11 @@ INL = {0x1d7896b: _I64 % 'x0.d[0]', 0x1d787e8: _I64 % 'x0.f[0]', 0x1d8b38d: '{fl
 # las que la plataforma sustituye (src/plataforma/gancho.c): la traducida queda como O_...
 GANCHO = {0x1cafa50, 0x1caff30, 0x1ba3c90, 0x1b96840, 0x1d357a0, 0x1c5f020, 0x1c5f160, 0x1cb02f0,
           0x1d341b0, 0x1d351c0, 0x1d34d10, 0x1d341f0, 0x1d35340, 0x1d34120, 0x1d34c90, 0x1d34c70, 0x1d34010}  # musica: src/vita/musica.c
-# sustituidas tambien (src/plataforma/nativas.c), pero con la misma retirada de pila que la original: quien las llama no cambia
+# atajos nativos OPCIONALES (local/nativas.c, no va en el repositorio): sustituyen tambien, pero con la misma retirada de pila que la original: quien las llama no cambia
 # trozos sueltos escritos a mano: se ponen delante de la etiqueta (el resto de la funcion sigue traducido)
 TROZO = {0x1cb06c0: '{extern void x_a16(uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);x_a16(ebx,esi,edx,x2.u[0],x3.u[0],x4.u[0]);goto L_1cb06e4;}'}
-NATIVA = {0x1b28980, 0x1b33750, 0x1b337f0, 0x4018b0, 0x1b43120, 0x1c25ff0, 0x1c18e20, 0x1bcdb40, 0x1b9dd30, 0x1bdeda0, 0x1b54540, 0x1c91d60, 0x1b5b310, 0x1b5b170, 0x1b582d0, 0x1b24120, 0x1b23390, 0x401a30}
+_N = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'local', 'nativas.c')
+NATIVA = {int(a, 16) for a in re.findall(r'^N\(([0-9a-f]+)\)', open(_N, encoding='utf-8').read(), re.M)} if os.path.exists(_N) else set()
 RTL[SETJMP] = ('{x_jb*j=x_jbuf(M32(esp));j->r[0]=ebx;j->r[1]=esi;j->r[2]=edi;j->r[3]=ebp;j->r[4]=esp;j->st=x_marca();}eax=(uint32_t)setjmp(x_jbuf(M32(esp))->b);if(eax){x_jb*j=x_jult;ebx=j->r[0];esi=j->r[1];edi=j->r[2];ebp=j->r[3];esp=j->r[4];x_vuelve(j->st);}', ('ebx', 'esi', 'edi', 'ebp'), ('eax', 'ecx', 'edx'))
 XRET = {0x1d78a80}        # devuelven en xmm0 sin leerlo
 

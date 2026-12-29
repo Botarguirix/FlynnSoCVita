@@ -17,15 +17,11 @@ fi
 echo "Juego: $J"; echo "Tarda alrededor de una hora la primera vez. Si se corta, vuelve a abrirlo: sigue donde estaba."
 [ -z "$LETRAS" ] && [ -d "$P/recursos/letras" ] && export LETRAS=$P/recursos/letras
 [ -z "$VITASDK" ] && [ ! -e ~/vitasdk ] && [ -d /usr/local/vitasdk ] && export VITASDK=/usr/local/vitasdk # sitio normal de vdpm
-if ! bash "$P/tools/montar.sh" "$J" "$P/build/montado"; then
+if ! bash "$P/tools/montar.sh" "$J" "$P/build/personal"; then
   echo; echo "No se ha podido terminar. Lo que falte se instala desde Ubuntu:"
   echo "  sudo apt install gcc binutils python3 python3-pil git cmake curl"
   echo "  VitaSDK y sus bibliotecas: https://vitasdk.org (despues, en la carpeta vdpm: ./vdpm vitaGL vitaShaRK libmathneon SceShaccCgExt libvorbis libogg)"
   exit 1
 fi
-rm -rf "$P/build/montado/app"
-printf '%s\r\n' "Flynn: Son of Crimson para PS Vita, hecho desde tu copia. SOLO PARA TI: no lo compartas." "" \
-  "1. Copia TODO lo que hay dentro de 'datos' a ux0:data/flynn/ en la Vita." "2. Instala flynn.vpk con VitaShell." \
-  "3. La Vita necesita libshacccg.suprx y los plugins DMR y CapUnlocker." "4. Abre el juego. El menu MODS esta en el titulo y en la pausa." "" \
-  "SHA-256 de flynn.vpk: $(sha256sum "$P/build/montado/flynn.vpk" | cut -c1-64)" > "$P/build/montado/LEEME.txt"
-echo; echo "HECHO. Mira build/montado: flynn.vpk, datos y LEEME.txt"
+rm -rf "$P/build/personal/app"
+echo; echo "HECHO. Mira build/personal: flynn.vpk, datos y LEEME.txt (dice que lleva el VPK)"
