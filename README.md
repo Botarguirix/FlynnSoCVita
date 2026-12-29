@@ -10,7 +10,7 @@
 
 Port nativo de *Flynn: Son of Crimson* para PS Vita. No es un emulador: el programa del juego se traduce a la consola y un motor propio se encarga del dibujo, el sonido y los mandos. **Los datos salen de tu propia copia de Steam.**
 
-**Versión 0.2.2-alpha** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 3 salas muy cargadas baja a 46–52 fps y va algo más lento. Esas cifras son de una versión con atajos nativos que **no están en el repositorio**: la que genera el convertidor va sin ellos, las salas cargadas irán algo más lentas y no se ha medido en la consola. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
+**Versión 1.00** · Title ID `FLYN00001` · Estado: las 334 salas y pantallas recorridas en una PS Vita real sin cierres, casi todas a 60 fps con 444 MHz. En 3 salas muy cargadas baja a 46–52 fps y va algo más lento. Esas cifras son de una versión con atajos nativos que **no están en el repositorio**: la que genera el convertidor va sin ellos, las salas cargadas irán algo más lentas y no se ha medido en la consola. Falta jugarlo entero a mano. Detalle en [docs/SALAS.md](docs/SALAS.md)
 
 ### 🤖 Proyecto 100 % "vibecoded"
 
@@ -133,7 +133,7 @@ Las comprobaciones están en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Native PS Vita port of *Flynn: Son of Crimson*. Not an emulator: the game's program is translated for the console and a custom engine handles graphics, sound and input. **All data comes from your own Steam copy.**
 
-**Version 0.2.2-alpha** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 3 very busy rooms drop to 46–52 fps and the game slows down there. Those figures come from a build with native shortcuts that are **not in this repository**: the converter builds without them, so busy rooms will be somewhat slower (not measured on a console). A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
+**Version 1.00** · Status: all 334 rooms and screens visited on a real PS Vita without crashes, almost all at 60 fps at 444 MHz. 3 very busy rooms drop to 46–52 fps and the game slows down there. Those figures come from a build with native shortcuts that are **not in this repository**: the converter builds without them, so busy rooms will be somewhat slower (not measured on a console). A full manual playthrough is still pending. See [docs/SALAS.md](docs/SALAS.md)
 
 **100% "vibecoded":** all code, tools, tests and docs were written by AI (**Claude Opus 5.6**, main model, and **Claude Sonnet 5.6**, both by Anthropic, through Claude Code). The user directs and tests on real hardware. Expect bugs nobody has reviewed by hand.
 

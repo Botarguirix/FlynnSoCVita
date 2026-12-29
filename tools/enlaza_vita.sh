@@ -11,4 +11,4 @@ une() { arm-vita-eabi-gcc $U -Wl,--wrap=__sfp -Wl,-q -Wl,--pic-veneer -Wl,-z,noc
 # vita-elf-create mete sus datos en lo que sobra tras el codigo hasta el siguiente bloque de 64 KiB; si no caben, un relleno pasa al bloque de despues
 HUECO=; une; t=$(arm-vita-eabi-readelf -lW vita/flynn.elf | awk '$1=="LOAD"{print $5; exit}'); if [ $(( -t & 65535 )) -lt 8192 ]; then printf '.section .rodata\n.space 8192\n' > vita/hueco.S; arm-vita-eabi-gcc -c vita/hueco.S -o vita/hueco.oo; HUECO=vita/hueco.oo; une; fi
 arm-vita-eabi-size vita/flynn.elf; arm-vita-eabi-strip -g vita/flynn.elf -o vita/flynn_s.elf; vita-elf-create vita/flynn_s.elf vita/flynn.velf > /dev/null; vita-make-fself -c vita/flynn.velf vita/eboot.bin
-vita-mksfoex -s APP_VER=00.22 -s TITLE_ID=FLYN00001 -d ATTRIBUTE2=12 "Flynn: Son of Crimson" vita/param.sfo; ls -la vita/flynn.elf vita/eboot.bin; mkdir -p "$O/sce_sys"; cp vita/eboot.bin "$O"/; cp vita/param.sfo "$O/sce_sys/"
+vita-mksfoex -s APP_VER=01.00 -s TITLE_ID=FLYN00001 -d ATTRIBUTE2=12 "Flynn: Son of Crimson" vita/param.sfo; ls -la vita/flynn.elf vita/eboot.bin; mkdir -p "$O/sce_sys"; cp vita/eboot.bin "$O"/; cp vita/param.sfo "$O/sce_sys/"
