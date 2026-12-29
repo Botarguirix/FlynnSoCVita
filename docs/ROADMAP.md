@@ -321,7 +321,8 @@ Vita 73, 444/222/222/166, programa del mismo tamaño que la n23, unos 10 s por s
 ### Créditos lentos: arreglados y medidos en la Vita 75 (29-12-2026)
 - Causa: la sala 14 mandaba dibujar unos 2500 textos por imagen, casi todos fuera de la pantalla.
 - Arreglo en `src/plataforma/mods.c` (`creditos_ini`): solo en ese suceso, draw_text y draw_text_colour se saltan lo que no se ve. PC: 41 imágenes idénticas. Vita3K: trabajo del juego de 32 a 7 ms; 1601 imágenes del arranque iguales.
-- Programa `build/flynn_n24.vpk`, instalado en la Vita 75 (444/222/222/166), 1491 imágenes de créditos sin cierres: antes unos 3–4 fps; ahora 60 casi todo (100 por encima de 17,6 ms), media 18,2 ms contando parones de 0,2–0,7 s al cargar imágenes, y un tramo corto al principio a unos 50 fps. Visto en el registro, no en pantalla. Sin commit.
+- Programa `build/flynn_n24.vpk`, instalado en la Vita 75 (444/222/222/166), 1491 imágenes de créditos sin cierres: antes unos 3–4 fps; ahora 60 casi todo (100 por encima de 17,6 ms), media 18,2 ms contando parones de 0,2–0,7 s al cargar imágenes, y un tramo corto al principio a unos 50 fps. Visto en el registro, no en pantalla.
+- **Publicado en la 0.2.2-alpha** (`caf3491`, zip `1a92b5fa…03274`, autorizado por el usuario). Convertido desde una carpeta vacía: 102 datos idénticos; en Vita3K, 1601 imágenes iguales. Sin atajos nativos, el juego trabaja en los créditos ~15 ms en Vita3K (7 con ellos) ⚠️: en consola probablemente no llegue a 60; sin medir.
 
 ## Reglas 35 y 36 de VitaComun4Claude (herramienta y release, 28-12-2026)
 
