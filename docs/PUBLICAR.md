@@ -5,7 +5,7 @@
 ⚠️ **No hay VPK para descargar.** Llevaría el juego traducido. Aquí está el **convertidor**: genera tu VPK desde tu propia copia de Steam. No apoya la piratería, y lo que genera es solo para ti.
 
 ## Qué cambia
-- **Créditos:** iban a unos 3–4 fps y ahora van a 60 casi todo el recorrido (medido en una Vita a 444 MHz, en una versión con atajos nativos). Quedan parones de menos de un segundo al cargar imágenes.
+- **Créditos:** ya no se dibuja el texto que queda fuera de la pantalla. En una Vita a 444 MHz, una versión con atajos nativos pasó de unos 3–4 fps a 60 casi todo el recorrido, con parones de menos de un segundo al cargar imágenes. **Lo que genera el convertidor va sin atajos:** en Vita3K trabaja el doble en los créditos, así que mejorará mucho pero probablemente sin llegar a 60. No se ha medido en la consola.
 
 ## Si vienes de una versión anterior
 Repite la conversión e instala el VPK. Desde la 0.1.0 o la 0.2.0, borra además `ux0:data/flynn/tex/` en la Vita y copia los datos nuevos. Tu partida (`guardar/`) no se toca.
@@ -26,4 +26,4 @@ La Vita necesita HENkaku/HENlo, `libshacccg.suprx`, [DMR](https://github.com/Gra
 ## English
 Native PS Vita port, AI-made. **There is no VPK to download**, because it would contain the translated game. This is the **converter**: it builds your own VPK from your own Steam copy (App ID 737520, build 7784974, checked by SHA-256). You need Windows with WSL (Ubuntu) and VitaSDK. Unzip, double-click `CONVERTIR.bat`, copy `datos/` to `ux0:data/flynn/` and install `flynn.vpk`.
 
-**New:** the end credits ran at about 3–4 fps and now hold 60 for most of their length (measured on a console, on a build with native shortcuts); short stalls remain while images load. **Coming from an earlier version:** convert again and install the VPK; from 0.1.0 or 0.2.0, also delete `ux0:data/flynn/tex/` and copy the new data. **Known issues:** very busy rooms run slower (not measured without the shortcuts), the physical L and R buttons have not been checked by hand yet, and nobody has played the whole game by hand yet.
+**New:** off-screen text is no longer drawn in the end credits. On a console, a build with native shortcuts went from about 3–4 fps to 60 for most of their length. The converter builds without those shortcuts: much better than before, but probably below 60 (not measured on a console). **Coming from an earlier version:** convert again and install the VPK; from 0.1.0 or 0.2.0, also delete `ux0:data/flynn/tex/` and copy the new data. **Known issues:** very busy rooms run slower (not measured without the shortcuts), the physical L and R buttons have not been checked by hand yet, and nobody has played the whole game by hand yet.
