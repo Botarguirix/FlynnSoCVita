@@ -317,8 +317,8 @@ Comparado con la 0.2.0-alpha publicada.
 - ✅ No hay VPK público porque llevaría el juego traducido; lo dicen el README y las notas.
 - 🖥️ Admite imágenes propias para la LiveArea (carpeta `imagenes_propias/`, ignorada por git).
 - 🖥️ El VPK personal queda en `build/personal/` y `LEEME.txt` dice qué lleva. Lo ya convertido en `build/montado/` se aprovecha.
-- 🖥️ Probado el 28-12-2026 con el convertidor entero en una copia con los datos ya convertidos y dos imágenes propias: frente a la n23 solo cambian esas dos y la pantalla de carga (el espaciado del texto, ya conocido). No se ha instalado en Vita ni en Vita3K. **Sin publicar:** la release 0.2.0-alpha sigue dejando `build/montado/`.
-- 🖥️ **Atajos nativos fuera del repositorio** (decisión del usuario, 28-12-2026): `nativas.c` está ahora en `local/` (ignorada por git). La herramienta lo usa si existe y, si no, compila sin él y lo avisa. Conversión desde cero sin él: 102 datos idénticos; en Vita3K, 1601 imágenes iguales a las de la n23. Sin medir la velocidad sin atajos en consola. **Sin publicar:** las releases 0.1.0 y 0.2.0 y el historial de git todavía lo llevan.
+- 🖥️ Probado el 28-12-2026 con el convertidor entero en una copia con los datos ya convertidos y dos imágenes propias: frente a la n23 solo cambian esas dos y la pantalla de carga (el espaciado del texto, ya conocido). No se ha instalado en Vita ni en Vita3K. Publicado en la 0.2.1-alpha.
+- 🖥️ **Atajos nativos fuera del repositorio** (decisión del usuario, 28-12-2026): `nativas.c` está ahora en `local/` (ignorada por git). La herramienta lo usa si existe y, si no, compila sin él y lo avisa. Conversión desde cero sin él: 102 datos idénticos; en Vita3K, 1601 imágenes iguales a las de la n23. Sin medir la velocidad sin atajos en consola. **Publicado en la 0.2.1-alpha** (`dad72da`) y retiradas las descargas de la 0.1.0 y la 0.2.0 (autorizado por el usuario). El historial de git y las etiquetas `v0.1.0-alpha` y `v0.2.0-alpha` (con el código que GitHub adjunta solo) todavía lo llevan.
 - ⚠️ `src/vita/laminas.h` está publicado: es una lista de números (qué láminas usa cada sala) sacada de recorrer el juego. La regla 35 no deja subir tablas sacadas de sus gráficos. **El usuario decidió dejarla (28-12-2026):** excepción solo para esta tabla.
 
 ## Consolas
@@ -345,6 +345,7 @@ A 24-12-2026: 73 y 75 ocupadas por otros proyectos; la 74 no está en la lista d
 | 27-12-2026 | n22: n20 + controles nuevos, sin PGO; no publicable | sin medir | sin medir | sin medir | sin medir | sin medir | — | **Solo Vita3K**: 1601 imágenes iguales; toques comprobados |
 | 28-12-2026 | n23 (`12d71d1b…b2a0f5`): n22 + elegir mando; no publicable | ≈330 MiB ⚠️ (quedan 34 libres de usuario) | ≤109 de 112 MiB ⚠️ | en el jefe 152, núcleo del juego 0,15 ms (máx. 0,21); mezcla en el núcleo 1, 0,70 ms (máx. 1,13) | jefe 152, media 49/17/18/21 % · máx. 62/48/19/39 % | jefe 152 a 60 (16,71 ms; un tirón de 99,5) | 444/222/222/166 | Vita 73: elegir mando y jefe 152 hasta vencerlo. Vita3K: 1601 imágenes iguales y el mismo jefe |
 | 28-12-2026 | **0.2.0-alpha** (release pública, solo el convertidor; `0a422fbf…012cb`), código `050c37f`; no publicable el VPK | igual que n23 | igual | igual | igual | igual | 444/222/222/166 | El zip publicado, probado desde una carpeta vacía: 102 datos y el programa idénticos a los de la n23 |
+| 28-12-2026 | **0.2.1-alpha** (release pública, solo el convertidor; `57ff55c9…a9271`), código `dad72da`, sin atajos nativos | sin medir | sin medir | sin medir | sin medir | sin medir | — | No probada en consola. El código del zip es el de la conversión desde cero probada en el PC; en Vita3K, 1601 imágenes iguales a las de la n23 |
 
 ## Recortes (desactivables)
 Ninguno.
