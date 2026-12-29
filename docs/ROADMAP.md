@@ -309,6 +309,20 @@ Queda:
 4. A mano: L y R, táctil con el dedo y la partida seguida. Relojes a 500, si el usuario los sube.
 5. Dos VPK, de jugar y de pruebas (guía 29 de VitaComun4Claude), y conversión de datos en la propia Vita (guía 24).
 
+### Salas con medida antigua, repetidas (28-12-2026)
+Vita 73, 444/222/222/166, programa del mismo tamaño que la n23, unos 10 s por sala (antes 2). 23 salas, sin cierres. Registro en `work/medida73/`.
+
+- A 60 (16,7–16,8 ms): 9, 17, 37, 57, 58, 159, 266, 268, 322, 324. La 319 (pausa), la 317 y la 333, también salvo un parón (0,2, 0,6 y 0,4 s) al cambiar de sala.
+- 55–58 fps: 279, 280, 281, 282, 283, 285, 290, 293 (bosque y pantano `_s`).
+- 14 (créditos): media 53,6 ms contando el paso al título; unas 87 imágenes muy lentas (≈3–4 fps) ⚠️ (cálculo). Peor, 499 ms.
+- 65: media 19,5 ms (≈55 fps sin contar un parón de 0,9 s); salta a la sala 9.
+- Con las de n20 (78, 170, 171, 217, 225, 255, 263, 284): 313 de 334 a 60, 3 a 60 con un parón, 18 por debajo.
+
+### Créditos lentos: arreglados y medidos en la Vita 75 (29-12-2026)
+- Causa: la sala 14 mandaba dibujar unos 2500 textos por imagen, casi todos fuera de la pantalla.
+- Arreglo en `src/plataforma/mods.c` (`creditos_ini`): solo en ese suceso, draw_text y draw_text_colour se saltan lo que no se ve. PC: 41 imágenes idénticas. Vita3K: trabajo del juego de 32 a 7 ms; 1601 imágenes del arranque iguales.
+- Programa `build/flynn_n24.vpk`, instalado en la Vita 75 (444/222/222/166), 1491 imágenes de créditos sin cierres: antes unos 3–4 fps; ahora 60 casi todo (100 por encima de 17,6 ms), media 18,2 ms contando parones de 0,2–0,7 s al cargar imágenes, y un tramo corto al principio a unos 50 fps. Visto en el registro, no en pantalla. Sin commit.
+
 ## Reglas 35 y 36 de VitaComun4Claude (herramienta y release, 28-12-2026)
 
 Comparado con la 0.2.0-alpha publicada.

@@ -107,6 +107,14 @@ void mods_frame(void) { mira_salida(); if (!g_mods_on || g_frame < 60) return; l
     { double op = busca_ins(PAUSA, 0); if (op > 0) mando_fijo(op); } if (tit > 0) amplia_titulo(); if (pau > 0) amplia_pausa(); if (l_guarda && --l_guarda == 0) scr(0x5fd810, 0, 0, 0);
     if (abierto) { if (tit <= 0 && pau <= 0) abierto = 0; else { if (abierto++ > 6) botones(p); g_mando.botones = 0; memset(g_mando.eje, 0, sizeof g_mando.eje); g_mando.lt = g_mando.rt = 0; return; } }
     double id = tit > 0 ? tit : pau; if (id > 0 && p & (4096 | 16) && !(tit <= 0 && p & 16) && (tit > 0 ? ins(id, "menu") == 1 : !(ins(id, "menu") > 0)) && ins(id, "selection") == (tit > 0 ? 2 : 4) && !(ins(id, "no_input") > 0)) { abierto = 1; pagina = P_MODS; sel = 0; msj_t = 0; en_pausa = tit <= 0; son(); g_mando.botones &= ~(4096 | 16); } }
+/* ---- creditos: el juego manda dibujar la lista entera en cada imagen (unas 2500 letras sueltas, casi todas fuera de la pantalla) y bajaba a 3 fps.
+ * Solo dentro de ese suceso, draw_text se salta lo que no puede verse (con margen por las lineas y por como este alineado). Va con o sin MODS. */
+static gancho_fn o_cre, o_cretx, o_crecol; static int en_cre; static double alto_cre;
+static uint64_t g_cre(uint32_t esp, uint32_t ecx, uint32_t edx) { uint32_t sv = g_pila; g_pila = esp - 64; alto_cre = num(gm(0x1c50fb0, 0, 0, 0)); g_pila = sv; en_cre = 1; uint64_t r = o_cre(esp, ecx, edx); en_cre = 0; g_esp = esp + 4; return r; }
+static int no_se_ve(uint32_t esp) { if (en_cre && M32(esp + 16) >= 3) { const rv *a = P(M32(esp + 20)); if (a[1].k == 0 && a[2].k == 1) { double y = num(a[1]), m = 64; for (const char *s = txt(a[2]); *s; s++) m += *s == 10 ? 32 : 0; if (y - m > alto_cre || y + m < 0) { return 1; } } } return 0; }
+#define SALTA(n, o) static uint64_t n(uint32_t esp, uint32_t ecx, uint32_t edx) { if (!no_se_ve(esp)) return o(esp, ecx, edx); g_re[1] = ecx; g_esp = esp + 4; return RET(0, edx); }
+SALTA(g_cretx, o_cretx) SALTA(g_crecol, o_crecol) /* draw_text y draw_text_colour */
+void creditos_ini(void) { o_cre = gancho_pon(0x18e5c00, g_cre); o_cretx = gancho_pon(0x1b45e60, g_cretx); o_crecol = gancho_pon(0x1b45f00, g_crecol); }
 #ifndef TRADUCIDO
 gancho_fn gancho_pon(uint32_t va, gancho_fn f) { return 0; } /* con el codigo original (solo para comparar en el PC) no hay ganchos: MODS no se usa */
 #endif
